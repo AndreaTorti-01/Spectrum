@@ -1,4 +1,4 @@
-//! CIE 1931 xy gamut comparison window with a checklist of reference spaces and installed profiles.
+﻿//! CIE 1931 xy gamut comparison window with a checklist of reference spaces and installed profiles.
 //!
 //! - `entries`: the checklist rows (reference spaces, installed or showcase profiles) and their texts.
 //! - `layout`: geometry and the scrolling list.
@@ -254,7 +254,7 @@ mod tests {
             .filter(|e| e.checked)
             .map(|e| e.name.as_str())
             .collect();
-        assert_eq!(ticked, ["sRGB", "Display P3", "QD-OLED 27 (EDID)"]);
+        assert_eq!(ticked, ["sRGB", "Display P3", "QD-OLED 27 SDR (EDID)"]);
     }
 
     #[test]
@@ -279,7 +279,7 @@ mod tests {
         assert_eq!((c.width(), c.height()), (CLIENT_W, CLIENT_H));
         let (plot, size, domain) = plot_geometry(96);
         assert_eq!(size, (CLIENT_W, CLIENT_H));
-        assert_eq!(plot, R::new(56, 40, 566, 580));
+        assert_eq!(plot, R::new(56, 16, 566, 580));
         assert_eq!(domain, (X_MIN, X_MAX, Y_MAX));
     }
 }

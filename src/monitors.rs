@@ -563,7 +563,8 @@ pub fn sdr_white_nits(m: &Monitor) -> Option<f64> {
     sdr_white_raw(m).map(sdr_white_raw_to_nits)
 }
 
-/// Sets the raw SDR white level (the unit of [`sdr_white_raw`]).
+/// Sets the raw SDR white level (the unit of [`sdr_white_raw`]). Always a final value: with the flag byte 0 (a
+/// preview) Windows reports the new level but the screen keeps the old one (26300).
 pub fn set_sdr_white_raw(m: &Monitor, raw: u32) -> Result<(), String> {
     let s = SetSdrWhiteLevel {
         header: header(

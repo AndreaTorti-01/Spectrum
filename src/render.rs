@@ -69,6 +69,12 @@ pub fn surface(name: &str, dark: bool, dpi: u32, framed: bool) -> Result<Canvas,
     };
     let c = match name {
         "main" => frame_it(main_offscreen(dpi).render(), "Spectrum"),
+        // Advanced collapsed (the Store's first screenshot).
+        "main-simple" => {
+            let mut st = showcase::state();
+            st.advanced = false;
+            frame_it(main_window::Offscreen::new(st, dpi).render(), "Spectrum")
+        }
         "hdr" => {
             let m = main_offscreen(dpi);
             let (w, _) = m.size();
@@ -441,13 +447,15 @@ mod tests {
         };
         assert_eq!(size("main", 192, false), (880, 1308));
         assert_eq!(size("main", 96, true), (442, 681));
+        let (w, h) = size("main-simple", 96, true);
+        assert!(w == 442 && h < 681, "Advanced collapsed is shorter: {h}");
         assert_eq!(size("hdr", 96, false), (440, 353));
-        assert_eq!(size("traymenu", 96, false), (200, 244));
+        assert_eq!(size("traymenu", 96, false), (224, 244));
     }
 
     #[test]
     fn every_surface_renders() {
-        for name in ["main", "hdr", "gamut", "profiles", "traymenu"] {
+        for name in ["main", "main-simple", "hdr", "gamut", "profiles", "traymenu"] {
             // `dark` picks the stage, frame and menu colors; the window theme is global (`--theme`).
             for dark in [false, true] {
                 let c = surface(name, dark, 96, false).unwrap_or_else(|e| panic!("{name}: {e}"));

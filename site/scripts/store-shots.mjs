@@ -1,10 +1,11 @@
-// Renders the Microsoft Store screenshots: docs/store/store-<n>-<name>-<theme>.png (1920x1080), light and dark.
-// Each one is real app UI from `Spectrum.exe --render` (showcase data, off-screen, changes nothing), drawn 1:1
-// at a Windows display scale and composed on a faint gradient with Windows 11 style shadows, captured with
-// headless Edge. Captions match the "Screenshots" section of packaging/store-listing.md.
+// Renders the Microsoft Store screenshots: docs/store/store-<n>-<name>.png (1920x1080), one set.
+// Each one is real app UI from `Spectrum.exe --render` (showcase data, off-screen, changes nothing), composed on a
+// soft background with Windows 11 style shadows and captured with headless Edge. The gap above the caption, the
+// gap between caption and screenshot and the gap below the screenshot are equal: measured on the caption's ink,
+// so they look equal too. Captions match the "Screenshots" section of packaging/store-listing.md.
 // Run: npm run store-shots [-- --exe <path to Spectrum.exe>]
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -14,6 +15,9 @@ import { FONT_CSS, repoRoot, screenshot } from "./lib.mjs";
 
 const W = 1920;
 const H = 1080;
+/** Height every screenshot is scaled to; the three gaps share what is left beside the caption. */
+const IMG_H = 882;
+const CAPTION_PX = 60;
 
 const arg = (name) => {
   const i = process.argv.indexOf(name);
@@ -58,111 +62,152 @@ async function render(surface, theme, scale, framed, padBottom = 0) {
   return { src: pathToFileURL(out).href, w: width, h: height };
 }
 
+/** Height of a surface at 100%. */
+async function height1x(surface, framed) {
+  return (await render(surface, "light", 1, framed)).h;
+}
+
+const lightShadows = {
+  ink: "#161412",
+  // Windows 11 DWM-like: a tight contact shadow and a wide soft one.
+  win: "0 0 0 1px rgba(0,0,0,.02), 0 2px 6px rgba(40,30,20,.10), 0 18px 48px rgba(40,30,20,.16), 0 40px 90px rgba(40,30,20,.10)",
+  menu: "0 2px 4px rgba(40,30,20,.08), 0 10px 28px rgba(40,30,20,.16)",
+  desk: "linear-gradient(160deg, #F7F5F1 0%, #EFEBE4 100%)",
+  bar: "rgba(238,236,232,.96)",
+  barLine: "#DCD7CE",
+  barDim: "#5E5850",
+  hover: "rgba(0,0,0,.06)",
+};
+const darkShadows = {
+  ink: "#ECE7DF",
+  win: "0 0 0 1px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.40), 0 18px 48px rgba(0,0,0,.50), 0 40px 90px rgba(0,0,0,.35)",
+  menu: "0 2px 4px rgba(0,0,0,.30), 0 10px 28px rgba(0,0,0,.50)",
+};
 const themes = {
-  light: {
-    bg: "radial-gradient(1400px 900px at 50% 38%, #FBFAF7 0%, #F4F1EB 55%, #ECE7DE 100%)",
-    ink: "#161412",
-    // Windows 11 DWM-like: a tight contact shadow and a wide soft one.
-    win: "0 0 0 1px rgba(0,0,0,.02), 0 2px 6px rgba(40,30,20,.10), 0 18px 48px rgba(40,30,20,.16), 0 40px 90px rgba(40,30,20,.10)",
-    menu: "0 2px 4px rgba(40,30,20,.08), 0 10px 28px rgba(40,30,20,.16)",
-    bar: "rgba(238,236,232,.96)",
-    barLine: "#DCD7CE",
-    barDim: "#5E5850",
-    hover: "rgba(0,0,0,.06)",
-  },
-  dark: {
-    bg: "radial-gradient(1400px 900px at 50% 38%, #22201D 0%, #191816 55%, #121110 100%)",
-    ink: "#ECE7DF",
-    win: "0 0 0 1px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.40), 0 18px 48px rgba(0,0,0,.50), 0 40px 90px rgba(0,0,0,.35)",
-    menu: "0 2px 4px rgba(0,0,0,.30), 0 10px 28px rgba(0,0,0,.50)",
-    bar: "rgba(28,27,25,.97)",
-    barLine: "#2E2B27",
-    barDim: "#A39D94",
-    hover: "rgba(255,255,255,.08)",
-  },
+  light: { ...lightShadows, bg: "radial-gradient(1400px 900px at 50% 38%, #FBFAF7 0%, #F4F1EB 55%, #ECE7DE 100%)" },
+  // A step darker than white, so the light windows stand out.
+  lightDeep: { ...lightShadows, bg: "radial-gradient(1400px 900px at 50% 40%, #ECE8E1 0%, #E2DDD4 55%, #D6D0C5 100%)" },
+  dark: { ...darkShadows, bg: "radial-gradient(1400px 900px at 50% 38%, #22201D 0%, #191816 55%, #121110 100%)" },
+  // A step lighter, so the dark window stands out.
+  darkSoft: { ...darkShadows, bg: "radial-gradient(1400px 900px at 50% 40%, #34312C 0%, #2A2824 55%, #201E1B 100%)" },
 };
 
-// The captions, identical to packaging/store-listing.md.
+// The captions, identical to packaging/store-listing.md. `look` is a key of `themes`; "split" is light and dark
+// on either side of a diagonal.
 const shots = [
-  { n: 1, name: "main", caption: "Color profile and HDR for each monitor" },
-  { n: 2, name: "tray", caption: "Switch color profiles from the tray menu" },
-  { n: 3, name: "gamut", caption: "Monitor gamut on the CIE 1931 diagram" },
-  { n: 4, name: "profiles", caption: "Profiles and the monitors that use them" },
-  { n: 5, name: "hdr", caption: "Tune the HDR profile Windows applies" },
+  { n: 1, name: "main", look: "split", caption: "Easily manage color profiles and HDR" },
+  { n: 2, name: "tray", look: "lightDeep", caption: "Switch color profiles from the tray menu" },
+  { n: 3, name: "gamut", look: "darkSoft", caption: "Visually compare your profiles" },
+  { n: 4, name: "profiles", look: "lightDeep", caption: "View and manage all the installed profiles" },
+  { n: 5, name: "hdr", look: "darkSoft", caption: "Finely tune HDR" },
 ];
 
-const CAP_Y = 50; // caption top
-const STAGE_T = 124; // top of the area under the caption
+/** Light side top-left, dark side bottom-right. */
+const SPLIT = "polygon(62% 0, 100% 0, 100% 100%, 38% 100%)";
 
-/** An image at its pixel size, clipped to `radius` (the drawn corners hold the render's stage color). */
-const pane = (img, x, y, radius, shadow) =>
-  `<div class="pane" style="left:${x}px;top:${y}px;width:${img.w}px;height:${img.h}px;border-radius:${radius}px;box-shadow:${shadow}"><img src="${img.src}" width="${img.w}" height="${img.h}"></div>`;
+/** An image at its pixel size, clipped to `radius`; its top is set by the page script (`data-stage`). */
+const pane = (img, radius, shadow, extraImgStyle = "") =>
+  `<div class="pane" data-stage style="left:${Math.round((W - img.w) / 2)}px;width:${img.w}px;height:${img.h}px;border-radius:${radius}px;box-shadow:${shadow}"><img src="${img.src}" width="${img.w}" height="${img.h}" style="${extraImgStyle}"></div>`;
 
-/** Centered in the area below the caption, nudged up a little so the bottom margin is the larger one. */
-const centered = (img, bottom = H) => ({ x: Math.round((W - img.w) / 2), y: Math.round(STAGE_T + (bottom - STAGE_T - img.h) / 2 - 8) });
+/** The mock taskbar corner with the tray menu open above the Spectrum icon, as one card of IMG_H. */
+async function trayCard(themeName, t) {
+  // Card: a padding of 12 logical px above the menu, the menu, 12 px, then the 48 px taskbar.
+  const s = Math.floor((IMG_H / (244 + 72)) * 100) / 100;
+  const menu = await render("traymenu", themeName === "lightDeep" ? "light" : themeName, s, false);
+  const cardW = 1400;
+  const barH = Math.round(48 * s);
+  const barT = IMG_H - barH;
+  const iconCx = cardW / 2;
+  const menuX = iconCx - Math.round(menu.w / 2);
+  const menuY = barT - Math.round(12 * s) - menu.h;
+  const sq = Math.round(26 * s);
+  const gap = Math.round(14 * s);
+  const apps = [0.18, 0.18, 0.18, 0.34]
+    .map((a, i) => `<i style="left:${iconCx - Math.round(150 * s) - (4 - i) * (sq + gap) + gap}px;top:${(barH - sq) / 2}px;width:${sq}px;height:${sq}px;opacity:${a}"></i>`)
+    .join("");
+  const hov = Math.round(36 * s);
+  const isz = Math.round(20 * s);
+  const right = iconCx + Math.round(120 * s);
+  const bh = Math.round(6 * s);
+  return (
+    `<div class="pane card" data-stage style="left:${(W - cardW) / 2}px;width:${cardW}px;height:${IMG_H}px;border-radius:16px;background:${t.desk};box-shadow:${t.win}">` +
+    `<div class="pane" style="left:${menuX}px;top:${menuY}px;width:${menu.w}px;height:${menu.h}px;border-radius:${4 * s}px;box-shadow:${t.menu}"><img src="${menu.src}" width="${menu.w}" height="${menu.h}"></div>` +
+    `<div class="bar" style="top:${barT}px;height:${barH}px;background:${t.bar};border-top:1px solid ${t.barLine}">${apps}` +
+    `<b style="left:${iconCx - hov / 2}px;top:${(barH - hov) / 2}px;width:${hov}px;height:${hov}px;background:${t.hover}"></b>` +
+    `<span style="left:${iconCx - isz / 2}px;top:${(barH - isz) / 2}px">${prismSvg(isz, { viewBox: SMALL_VIEWBOX, id: "t" })}</span>` +
+    `<u style="left:${right - Math.round(44 * s)}px;top:${barH / 2 - Math.round(9 * s)}px;width:${Math.round(44 * s)}px;height:${bh}px;opacity:.55;background:${t.barDim}"></u>` +
+    `<u style="left:${right - Math.round(58 * s)}px;top:${barH / 2 + Math.round(3 * s)}px;width:${Math.round(58 * s)}px;height:${bh}px;opacity:.36;background:${t.barDim}"></u>` +
+    `</div></div>`
+  );
+}
 
-async function compose(shot, theme) {
-  const t = themes[theme];
-  let body = "";
-  if (shot.name === "main" || shot.name === "gamut" || shot.name === "profiles") {
-    const scale = { main: 1.25, gamut: 1.25, profiles: 1.5 }[shot.name];
-    const img = await render(shot.name, theme, scale, true);
-    const p = centered(img);
-    body = pane(img, p.x, p.y, 8 * scale, t.win);
-  } else if (shot.name === "hdr") {
-    // The HDR section of the main window at 200%, as a card of the window surface.
-    // The crop starts on the divider above the section; the top 4 px (the 2 px line and its gap) are left out.
-    // The bottom gets 24 px more of the window surface, so the card has even padding.
-    const img = await render("hdr", theme, 2, false, 24);
-    const cut = 4;
+/** The screenshot body of `shot` in theme `themeName`. */
+async function body(shot, themeName) {
+  const t = themes[themeName];
+  const theme = themeName.startsWith("dark") ? "dark" : "light";
+  if (shot.name === "tray") return trayCard(themeName, t);
+  if (shot.name === "hdr") {
+    // The HDR section of the main window as a card of the window surface. The crop starts on the divider above
+    // the section; its top 2 logical px (the line and its gap) are left out and 12 px of surface are added below.
+    const h = (await height1x("hdr", false)) - 2 + 12;
+    const s = IMG_H / h;
+    const cut = Math.round(2 * s);
+    const img = await render("hdr", theme, s, false, Math.round(12 * s));
     const card = { ...img, h: img.h - cut };
-    const p = centered(card);
-    body = pane(card, p.x, p.y, 16, t.win).replace("<img ", `<img style="margin-top:-${cut}px" `);
-  } else if (shot.name === "tray") {
-    // Close-up of the taskbar corner at 250%: the tray menu open above the Spectrum icon. The taskbar is a
-    // mock (dim placeholders, no real icons or clock), like src/ui/mockbar.rs in the README demo.
-    const s = 2.5;
-    const menu = await render("traymenu", theme, s, false);
-    const barH = Math.round(48 * s);
-    const barT = H - barH;
-    const iconCx = W / 2;
-    const menuX = iconCx - Math.round(menu.w / 2);
-    const menuY = barT - Math.round(12 * s) - menu.h;
-    const sq = Math.round(26 * s);
-    const gap = Math.round(14 * s);
-    const apps = [0.18, 0.18, 0.18, 0.34]
-      .map((a, i) => `<i style="left:${iconCx - Math.round(150 * s) - (4 - i) * (sq + gap) + gap}px;top:${(barH - sq) / 2}px;width:${sq}px;height:${sq}px;opacity:${a}"></i>`)
-      .join("");
-    const hov = Math.round(36 * s);
-    const isz = Math.round(20 * s);
-    const right = iconCx + Math.round(120 * s);
-    const bh = Math.round(6 * s);
-    body =
-      pane(menu, menuX, menuY, 4 * s, t.menu) +
-      `<div class="bar" style="top:${barT}px;height:${barH}px">${apps}` +
-      `<b style="left:${iconCx - hov / 2}px;top:${(barH - hov) / 2}px;width:${hov}px;height:${hov}px"></b>` +
-      `<span style="left:${iconCx - isz / 2}px;top:${(barH - isz) / 2}px">${prismSvg(isz, { viewBox: SMALL_VIEWBOX, id: "t" })}</span>` +
-      `<u style="left:${right - Math.round(44 * s)}px;top:${barH / 2 - Math.round(9 * s)}px;width:${Math.round(44 * s)}px;height:${bh}px;opacity:.55"></u>` +
-      `<u style="left:${right - Math.round(58 * s)}px;top:${barH / 2 + Math.round(3 * s)}px;width:${Math.round(58 * s)}px;height:${bh}px;opacity:.36"></u>` +
-      `</div>`;
+    return pane(card, Math.round(8 * s), t.win, `margin-top:-${cut}px`);
+  }
+  const surface = shot.name === "main" ? "main-simple" : shot.name;
+  const s = IMG_H / (await height1x(surface, true));
+  const img = await render(surface, theme, s, true);
+  return pane(img, Math.round(8 * s), t.win);
+}
+
+/** One full-frame layer: background, caption and screenshot. */
+const layer = (t, caption, inner, clip = "") =>
+  `<section style="background:${t.bg};color:${t.ink}${clip ? `;clip-path:${clip}` : ""}"><h1 data-cap><span data-base></span>${caption}</h1>${inner}</section>`;
+
+// Places the caption and every screenshot so the three gaps are equal, measured on the caption's ink.
+const placeScript = `
+document.fonts.ready.then(() => {
+  const h1 = document.querySelector("[data-cap]");
+  const cs = getComputedStyle(h1);
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = cs.fontWeight + " ${CAPTION_PX}px 'Archivo Variable'";
+  ctx.fontStretch = "semi-expanded";
+  const m = ctx.measureText(h1.textContent);
+  const asc = m.actualBoundingBoxAscent, ink = asc + m.actualBoundingBoxDescent;
+  const g = (${H} - ink - ${IMG_H}) / 3;
+  const base = h1.querySelector("[data-base]").getBoundingClientRect().top - h1.getBoundingClientRect().top;
+  for (const c of document.querySelectorAll("[data-cap]")) c.style.top = (g + asc - base) + "px";
+  for (const p of document.querySelectorAll("[data-stage]")) p.style.top = Math.round(2 * g + ink) + "px";
+});`;
+
+async function compose(shot) {
+  let layers;
+  if (shot.look === "split") {
+    layers = layer(themes.light, shot.caption, await body(shot, "light")) + layer(themes.dark, shot.caption, await body(shot, "dark"), SPLIT);
+  } else {
+    layers = layer(themes[shot.look], shot.caption, await body(shot, shot.look));
   }
   const html = `<!doctype html><meta charset="utf-8"><style>${FONT_CSS}
 *{box-sizing:border-box;margin:0}
 html,body{width:${W}px;height:${H}px;overflow:hidden}
-body{position:relative;background:${t.bg};font-family:"Archivo Variable",sans-serif;color:${t.ink}}
-h1{position:absolute;left:0;right:0;top:${CAP_Y}px;text-align:center;font-weight:650;font-variation-settings:"wdth" 112;font-size:34px;line-height:1.1;letter-spacing:-.01em}
+body{position:relative;font-family:"Archivo Variable",sans-serif}
+section{position:absolute;inset:0}
+h1{position:absolute;left:0;right:0;top:0;text-align:center;font-weight:650;font-stretch:112.5%;font-size:${CAPTION_PX}px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+h1 [data-base]{display:inline-block;width:0;height:0}
 .pane{position:absolute;overflow:hidden;isolation:isolate}
 .pane img{display:block;image-rendering:pixelated}
-.bar{position:absolute;left:0;right:0;background:${t.bar};border-top:1px solid ${t.barLine}}
+.bar{position:absolute;left:0;right:0}
 .bar>*{position:absolute;display:block}
-.bar i{border-radius:18px;background:${t.barDim}}
-.bar b{border-radius:15px;background:${t.hover}}
-.bar u{border-radius:8px;background:${t.barDim}}
+.bar i{border-radius:18px;background:#5E5850}
+.bar b{border-radius:15px}
+.bar u{border-radius:8px}
 .bar span svg{display:block}
 </style>
-<h1>${shot.caption}</h1>
-${body}`;
-  const out = join(outDir, `store-${shot.n}-${shot.name}-${theme}.png`);
+${layers}
+<script>${placeScript}</script>`;
+  const out = join(outDir, `store-${shot.n}-${shot.name}.png`);
   screenshot(html, out, W, H);
   const m = await sharp(out).metadata();
   if (m.width !== W || m.height !== H) throw new Error(`${out} is ${m.width}x${m.height}`);
@@ -170,7 +215,9 @@ ${body}`;
 }
 
 try {
-  for (const shot of shots) for (const theme of Object.keys(themes)) await compose(shot, theme);
+  // One set now: drop the light and dark pairs of earlier runs.
+  for (const f of readdirSync(outDir)) if (/^store-\d-[a-z]+-(light|dark)\.png$/.test(f)) rmSync(join(outDir, f));
+  for (const shot of shots) await compose(shot);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

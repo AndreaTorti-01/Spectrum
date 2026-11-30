@@ -15,6 +15,7 @@ pub mod icon_png;
 pub mod icon_render;
 pub mod monitors;
 pub mod render;
+pub mod sdr_ramp;
 pub mod showcase;
 pub mod tray;
 pub mod ui;

@@ -276,7 +276,7 @@ mod tests {
                 Item::Separator => "-".into(),
             })
             .collect();
-        assert_eq!(labels.first().map(String::as_str), Some("QD-OLED 27 (EDID)"));
+        assert_eq!(labels.first().map(String::as_str), Some("QD-OLED 27 SDR (EDID)"));
         assert_eq!(
             &labels[labels.len() - 5..],
             ["-", "HDR", "-", "Open Spectrum", "Exit"]

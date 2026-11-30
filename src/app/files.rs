@@ -33,29 +33,63 @@ pub(super) fn safe_name(s: &str) -> String {
     t.trim().trim_matches('.').to_string()
 }
 
-/// "Spectrum <name> <key> EDID.icm": the key keeps two identical monitors apart. A config that still
-/// holds the older "Spectrum <name> EDID.icm" keeps using it.
-pub(super) fn edid_file_name(name: &str, key: &str, current: Option<&str>) -> String {
-    let old = format!("Spectrum {} EDID.icm", safe_name(name));
-    match current {
-        Some(c) if eq(c, &old) => old,
-        _ => format!("Spectrum {} {} EDID.icm", safe_name(name), safe_name(key)),
+/// Name of a profile Spectrum builds from the monitor's EDID: "<name> SDR (EDID)" or "<name> HDR (EDID)". It is
+/// the profile's ICC description (what Windows Settings and the windows list) and the SDR picker label.
+pub fn edid_profile_name(name: &str, hdr: bool) -> String {
+    format!("{name} {} (EDID)", if hdr { "HDR" } else { "SDR" })
+}
+
+/// "Spectrum <name> <key> SDR (EDID).icm": the profile name after "Spectrum <name>", with the key that keeps
+/// two identical monitors apart.
+pub fn edid_file_name(name: &str, key: &str) -> String {
+    format!("Spectrum {} {} SDR (EDID).icm", safe_name(name), safe_name(key))
+}
+
+/// "Spectrum <name> <key> HDR (EDID) A.icc" or "... B.icc": applying alternates between the two names.
+pub fn hdr_file_name_for(name: &str, key: &str, suffix: &str) -> String {
+    format!(
+        "Spectrum {} {} HDR (EDID) {suffix}.icc",
+        safe_name(name),
+        safe_name(key)
+    )
+}
+
+pub(super) fn hdr_file_name(m: &Monitor, suffix: &str) -> String {
+    hdr_file_name_for(&monitor_name(m), &m.key, suffix)
+}
+
+/// HDR file names before 1.0.1 ("Spectrum HDR <key> A.icc"), still listed for "Remove all Spectrum profiles".
+pub(super) fn legacy_hdr_file_name(m: &Monitor, suffix: &str) -> String {
+    format!("Spectrum HDR {} {suffix}.icc", safe_name(&m.key))
+}
+
+/// Whether `file` is one of Spectrum's EDID profiles, under its current name or an older one:
+/// `Some(false)` for SDR ("... EDID.icm", "... SDR (EDID).icm"), `Some(true)` for HDR ("... HDR (EDID) A.icc",
+/// "Spectrum HDR <key> A.icc"). The reference spaces ("Spectrum Display P3.icm") are not.
+pub fn edid_profile_kind(file: &str) -> Option<bool> {
+    let f = file.to_ascii_lowercase();
+    if !f.starts_with("spectrum ") {
+        None
+    } else if f.ends_with(".icc") && (f.contains(" hdr (edid) ") || f.starts_with("spectrum hdr ")) {
+        Some(true)
+    } else if f.ends_with(" sdr (edid).icm") || f.ends_with(" edid.icm") {
+        Some(false)
+    } else {
+        None
     }
 }
 
-/// File name of the monitor's EDID profile, built or not (the configured one, else the default name).
+/// File name of the monitor's EDID profile, built or not: the configured one (which may still carry an older
+/// name until the profile is built again), else the current name.
 pub(super) fn edid_option_file(m: &Monitor, cfg: &MonitorCfg) -> String {
-    edid_file_name(&monitor_name(m), &m.key, cfg.edid_profile.as_deref())
-}
-
-/// "Spectrum HDR <key> A.icc" or "... B.icc": applying alternates between the two names.
-pub(super) fn hdr_file_name(m: &Monitor, suffix: &str) -> String {
-    format!("Spectrum HDR {} {suffix}.icc", safe_name(&m.key))
+    cfg.edid_profile
+        .clone()
+        .unwrap_or_else(|| edid_file_name(&monitor_name(m), &m.key))
 }
 
 /// The HDR (MHC2) profile Spectrum writes for `m` with `params`.
 pub(super) fn hdr_profile_bytes(m: &Monitor, params: &crate::icc_write::HdrParams) -> Vec<u8> {
-    let desc = format!("Spectrum HDR {}", monitor_name(m));
+    let desc = edid_profile_name(&monitor_name(m), true);
     crate::icc_write::build_hdr_profile(&desc, &super::hdr_prims(m), params)
 }
 
@@ -71,13 +105,13 @@ pub(super) fn backup_has(file: &str) -> bool {
 }
 
 /// Makes sure a profile file exists in the color folder: restores it from the backup or regenerates a
-/// reference space.
+/// reference space (which also gives an older reference file its plain name).
 pub(super) fn ensure_file(file: &str) -> Result<(), String> {
-    if wcs::profile_exists(file) || wcs::restore_from_backup(file) {
-        return Ok(());
-    }
     if let Some(id) = reference_id(file) {
         wcs::ensure_reference_profile(id)?;
+        return Ok(());
+    }
+    if wcs::profile_exists(file) || wcs::restore_from_backup(file) {
         return Ok(());
     }
     Err(format!("Profile {file} is missing and has no backup"))
@@ -140,17 +174,49 @@ mod tests {
 
     #[test]
     fn edid_file_name_includes_the_monitor_key() {
-        let a = edid_file_name("QD-OLED 27", "SPC-0001-0000012A", None);
-        let b = edid_file_name("QD-OLED 27", "SPC-0001-0000012B", None);
-        assert_eq!(a, "Spectrum QD-OLED 27 SPC-0001-0000012A EDID.icm");
+        let a = edid_file_name("QD-OLED 27", "SPC-0001-0000012A");
+        let b = edid_file_name("QD-OLED 27", "SPC-0001-0000012B");
+        assert_eq!(a, "Spectrum QD-OLED 27 SPC-0001-0000012A SDR (EDID).icm");
         assert_ne!(a, b);
-        // Config from an older version keeps its file name.
-        let old = "Spectrum QD-OLED 27 EDID.icm";
-        assert_eq!(edid_file_name("QD-OLED 27", "K-1", Some(old)), old);
+    }
+
+    #[test]
+    fn sdr_and_hdr_profiles_are_named_alike() {
+        assert_eq!(edid_profile_name("QD-OLED 27", false), "QD-OLED 27 SDR (EDID)");
+        assert_eq!(edid_profile_name("QD-OLED 27", true), "QD-OLED 27 HDR (EDID)");
         assert_eq!(
-            edid_file_name("QD-OLED 27", "K-1", Some("other.icm")),
-            "Spectrum QD-OLED 27 K-1 EDID.icm"
+            hdr_file_name_for("QD-OLED 27", "K-1", "A"),
+            "Spectrum QD-OLED 27 K-1 HDR (EDID) A.icc"
         );
+    }
+
+    #[test]
+    fn edid_profiles_are_recognized_under_old_and_new_names() {
+        for sdr in [
+            "Spectrum QD-OLED 27 K-1 SDR (EDID).icm",
+            "Spectrum QD-OLED 27 K-1 EDID.icm",
+            "Spectrum QD-OLED 27 EDID.icm",
+        ] {
+            assert_eq!(edid_profile_kind(sdr), Some(false), "{sdr}");
+        }
+        for hdr in [
+            "Spectrum QD-OLED 27 K-1 HDR (EDID) B.icc",
+            "spectrum hdr K-1 a.icc",
+        ] {
+            assert_eq!(edid_profile_kind(hdr), Some(true), "{hdr}");
+        }
+        for other in ["Spectrum Display P3.icm", "Vendor EDID.icm", "HDR (EDID) A.icc"] {
+            assert_eq!(edid_profile_kind(other), None, "{other}");
+        }
+    }
+
+    #[test]
+    fn the_configured_edid_file_wins_until_rebuilt() {
+        let m = super::super::tests::test_monitor(3);
+        let mut cfg = MonitorCfg::default();
+        assert!(edid_option_file(&m, &cfg).ends_with(" SDR (EDID).icm"));
+        cfg.edid_profile = Some("Spectrum Old EDID.icm".into());
+        assert_eq!(edid_option_file(&m, &cfg), "Spectrum Old EDID.icm");
     }
 
     #[test]
@@ -172,9 +238,14 @@ mod tests {
     #[test]
     fn hdr_files_alternate_between_two_names_per_monitor() {
         let m = super::super::tests::test_monitor(3);
-        assert_eq!(hdr_file_name(&m, "A"), "Spectrum HDR TST-0000-00000003 A.icc");
-        assert_eq!(hdr_file_name(&m, "B"), "Spectrum HDR TST-0000-00000003 B.icc");
-        assert!(is_ours(&hdr_file_name(&m, "A")));
+        let (a, b) = (hdr_file_name(&m, "A"), hdr_file_name(&m, "B"));
+        assert!(a.ends_with(" TST-0000-00000003 HDR (EDID) A.icc"), "{a}");
+        assert!(b.ends_with(" TST-0000-00000003 HDR (EDID) B.icc"), "{b}");
+        assert!(is_ours(&a) && edid_profile_kind(&b) == Some(true));
+        assert_eq!(
+            legacy_hdr_file_name(&m, "A"),
+            "Spectrum HDR TST-0000-00000003 A.icc"
+        );
     }
 
     #[test]

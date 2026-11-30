@@ -474,14 +474,14 @@ pub const REFERENCE_PROFILES: [(&str, &str, &str); 6] = [
     ("dci-p3", "DCI-P3", "Spectrum DCI-P3.icm"),
 ];
 
-/// File name and ICC description of a generated reference profile ("Spectrum Display P3.icm" and
-/// "Spectrum Display P3"); `None` for sRGB (the inbox profile) and unknown ids.
+/// File name and ICC description of a generated reference profile ("Spectrum Display P3.icm" and "Display P3");
+/// `None` for sRGB (the inbox profile) and unknown ids. The description is the plain space name, since the
+/// profile is the standard space as is; the file keeps the "Spectrum " prefix that marks Spectrum's own files.
 pub fn reference_profile_spec(space_id: &str) -> Option<(&'static str, String)> {
-    let (_, _, file) = REFERENCE_PROFILES
+    let (_, label, file) = REFERENCE_PROFILES
         .iter()
         .find(|(id, _, f)| *id == space_id && !f.eq_ignore_ascii_case(SRGB_INBOX))?;
-    let desc = file.strip_suffix(".icm").unwrap_or(file).to_string();
-    Some((file, desc))
+    Some((file, label.to_string()))
 }
 
 /// "srgb" gives SRGB_INBOX; the other five give "Spectrum <name>.icm" (generated via icc_write if missing).
@@ -491,7 +491,14 @@ pub fn ensure_reference_profile(space_id: &str) -> Result<String, String> {
     }
     let (file, desc) =
         reference_profile_spec(space_id).ok_or_else(|| format!("no reference profile for {space_id:?}"))?;
-    if profile_exists(file) || restore_from_backup(file) {
+    let present = profile_exists(file) || restore_from_backup(file);
+    // A file from before 1.0.1 has the description "Spectrum Display P3": rewrite it with the plain name.
+    let current_desc = || {
+        read_profile(file)
+            .and_then(|b| crate::icc_read::parse(&b).ok())
+            .map(|i| i.desc)
+    };
+    if present && current_desc().is_some_and(|d| d.trim() == desc) {
         return Ok(file.to_string());
     }
     let sp = crate::color::space(space_id).ok_or_else(|| format!("unknown color space {space_id:?}"))?;
@@ -544,7 +551,7 @@ mod tests {
                 Some((f, desc)) => {
                     assert_eq!(f, file);
                     assert!(f.starts_with("Spectrum ") && f.ends_with(".icm"));
-                    assert_eq!(format!("{desc}.icm"), f);
+                    assert_eq!(desc, label, "no Spectrum prefix in the name");
                 }
                 None => assert_eq!(id, "srgb"),
             }

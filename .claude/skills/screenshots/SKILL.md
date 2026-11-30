@@ -65,7 +65,7 @@ npm run shots -- --reduced | --nojs | --widths 320,360 | --longtasks
 - Prefer the scratchpad or a temp folder over the repo for these, unless the task is the social preview image.
 - `npm run shots` leaves the `vite preview` server it started running on port 4173. Stopping it afterwards (`Stop-Process` on the `node` that runs `vite.js preview`) avoids an orphan that outlives the session.
 - After changing `site/src/shots/`, run `npm run images` (or `npm run build`) to regenerate AVIF and WebP.
-- `traymenu-<theme>.png` is 1x (about 200 px wide; its height grows with the profile list), like the real menu at 100%. The site shows it at its natural width and never larger.
+- `traymenu-<theme>.png` is 1x (about 224 px wide; its height grows with the profile list), like the real menu at 100%. The site shows it at its natural width and never larger.
 
 ## 6. Inspect before committing
 

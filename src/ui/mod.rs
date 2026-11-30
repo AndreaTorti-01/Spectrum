@@ -58,6 +58,13 @@ pub fn dispatch(action: UiAction) {
     }
 }
 
+/// Moves Windows' SDR content brightness with the slider, before the edit is committed. No-op with a mock.
+pub fn preview_sdr_white(mon: usize, nits: f64) {
+    if !is_mock() {
+        app::preview_sdr_white(mon, nits);
+    }
+}
+
 /// The obvious effect of `action` on a mock state. Window actions are left to [`mock_apply`].
 fn apply_to_state(state: &mut UiState, action: &UiAction) {
     fn monitor(state: &mut UiState, mon: usize) -> Option<&mut app::UiMonitor> {

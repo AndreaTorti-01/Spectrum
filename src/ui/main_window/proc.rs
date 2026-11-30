@@ -10,7 +10,9 @@ use super::{with, Id, Main, Pending, CLASS, HWND_CELL, MAIN, SLIDERS};
 use crate::app::UiAction;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
-use windows_sys::Win32::Graphics::Gdi::{BeginPaint, ClientToScreen, EndPaint, InvalidateRect, PAINTSTRUCT};
+use windows_sys::Win32::Graphics::Gdi::{
+    BeginPaint, ClientToScreen, EndPaint, InvalidateRect, UpdateWindow, PAINTSTRUCT,
+};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     GetCapture, GetKeyState, ReleaseCapture, SetCapture, SetFocus, VK_DOWN, VK_ESCAPE, VK_RETURN, VK_SHIFT,
     VK_SPACE, VK_TAB,
@@ -50,6 +52,10 @@ fn flush_pending() {
         for p in items {
             match p {
                 Pending::Dispatch(action) => {
+                    if matches!(action, UiAction::SetSdrWhite { .. }) {
+                        // Storing waits for Windows to walk to the value: paint the released thumb first.
+                        paint_now();
+                    }
                     let hdr_change = matches!(
                         action,
                         UiAction::ApplyHdr { .. }
@@ -62,6 +68,7 @@ fn flush_pending() {
                         arm_refresh();
                     }
                 }
+                Pending::PreviewSdrWhite { mon, nits } => super::super::preview_sdr_white(mon, nits),
                 Pending::OpenDropdown => open_dropdown_now(),
                 Pending::Close => close_requested(),
                 Pending::Resize => {
@@ -71,6 +78,14 @@ fn flush_pending() {
                 }
             }
         }
+    }
+}
+
+/// Paints pending invalid regions right away.
+fn paint_now() {
+    if let Some(h) = with(|main| main.hwnd) {
+        // SAFETY: valid window handle; the window state is not borrowed here.
+        unsafe { UpdateWindow(h) };
     }
 }
 

@@ -50,6 +50,11 @@ const SLIDERS: [Id; 5] = [Id::Black, Id::Peak, Id::Full, Id::Sat, Id::SdrWhite];
 /// Work queued while the window state is borrowed, run by `proc::flush_pending` after the message.
 enum Pending {
     Dispatch(UiAction),
+    /// The SDR content slider moved: Windows follows it level by level until the edit is committed.
+    PreviewSdrWhite {
+        mon: usize,
+        nits: f64,
+    },
     /// The Advanced row changed the client height.
     Resize,
     OpenDropdown,

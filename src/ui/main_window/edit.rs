@@ -57,7 +57,14 @@ impl Main {
     pub(super) fn set_slider_t(&mut self, id: Id, t: f64) {
         let v = self.slider_scale(id).to_value(t);
         if id == Id::SdrWhite {
-            self.sdr_white = round_sdr_white_nits(v).min(self.white_max());
+            let nits = round_sdr_white_nits(v).min(self.white_max());
+            if nits != self.sdr_white {
+                self.pending.push(Pending::PreviewSdrWhite {
+                    mon: self.selected,
+                    nits,
+                });
+            }
+            self.sdr_white = nits;
             self.sdr_white_dirty = true;
             return;
         }
@@ -117,9 +124,10 @@ impl Main {
         self.pending.push(Pending::Dispatch(action));
     }
 
-    /// Queues whatever the sliders changed since the last commit.
+    /// Queues whatever the sliders changed since the last commit. SDR content follows a drag through previews
+    /// (`Pending::PreviewSdrWhite`) and is committed once the drag ends.
     pub(super) fn commit(&mut self) {
-        if self.sdr_white_dirty {
+        if self.sdr_white_dirty && self.drag != Some(Id::SdrWhite) {
             self.sdr_white_dirty = false;
             self.send(UiAction::SetSdrWhite {
                 mon: self.selected,
@@ -245,6 +253,7 @@ mod tests {
             .into_iter()
             .map(|p| match p {
                 Pending::Dispatch(a) => format!("{a:?}"),
+                Pending::PreviewSdrWhite { mon, nits } => format!("Preview {mon} {nits}"),
                 Pending::Resize => "Resize".into(),
                 Pending::OpenDropdown => "OpenDropdown".into(),
                 Pending::Close => "Close".into(),
@@ -306,12 +315,35 @@ mod tests {
         m.set_slider_t(Id::SdrWhite, 0.5);
         m.set_slider_t(Id::Sat, 0.5);
         m.commit();
-        let sent = actions(&mut m);
+        let sent: Vec<String> = actions(&mut m)
+            .into_iter()
+            .filter(|a| !a.starts_with("Preview"))
+            .collect();
         assert_eq!(sent.len(), 2);
         assert!(sent[0].starts_with("SetSdrWhite { mon: 0, nits: 2"), "{sent:?}");
         assert!(sent[1].starts_with("ApplyHdr { mon: 0,"), "{sent:?}");
         m.commit();
         assert!(actions(&mut m).is_empty());
+    }
+
+    #[test]
+    fn sdr_content_previews_while_dragged_and_commits_on_release() {
+        let mut m = main();
+        m.drag = Some(Id::SdrWhite);
+        m.set_slider_t(Id::SdrWhite, 0.0);
+        m.set_slider_t(Id::SdrWhite, 0.0);
+        m.set_slider_t(Id::SdrWhite, 1.0);
+        m.commit();
+        assert_eq!(
+            actions(&mut m),
+            ["Preview 0 80", "Preview 0 452"],
+            "one preview per new value, no commit mid-drag"
+        );
+        m.drag = None;
+        m.commit();
+        let sent = actions(&mut m);
+        assert_eq!(sent.len(), 1);
+        assert!(sent[0].starts_with("SetSdrWhite { mon: 0, nits: 452"), "{sent:?}");
     }
 
     #[test]

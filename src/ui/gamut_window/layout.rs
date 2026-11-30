@@ -14,13 +14,13 @@ pub(super) struct Geo {
     pub list: R,
     /// The info block (name, detail, coverage), anchored to the bottom of the right panel.
     pub info: R,
-    pub head_l: R,
-    pub head_r: R,
 }
 
 /// The list never shrinks below this many rows.
 const MIN_LIST_ROWS: i32 = 3;
 const PANEL_L: i32 = 598;
+/// Top of the plot and of the list container.
+const TOP: i32 = 16;
 /// Clear space between the list container and the info block.
 const INFO_GAP: i32 = 12;
 /// Inner padding of the list container.
@@ -38,7 +38,8 @@ pub(super) fn geo(dpi: u32, info_h: i32) -> Geo {
     let row = s(ROW_H);
     let info_b = s(CLIENT_H - 16);
     let info_t = info_b - info_h;
-    let top = s(40);
+    // No headings above the plot and the list: both start near the top edge.
+    let top = s(TOP);
     let bottom = info_t - s(INFO_GAP);
     let rows = ((bottom - top - 2 * pad) / row).max(MIN_LIST_ROWS);
     let panel = R::new(
@@ -48,9 +49,7 @@ pub(super) fn geo(dpi: u32, info_h: i32) -> Geo {
         (top + 2 * pad + rows * row).max(bottom),
     );
     Geo {
-        plot: R::new(s(56), s(40), s(566), s(580)),
-        head_l: R::new(s(56), s(6), s(566), s(38)),
-        head_r: R::new(s(PANEL_L), s(6), s(CLIENT_W - 20), s(38)),
+        plot: R::new(s(56), top, s(566), s(580)),
         panel,
         list: R::new(
             panel.l + pad,
@@ -98,9 +97,6 @@ impl Gamut {
         for i in 0..self.entries.len() {
             let (_, body) = self.row_info(i);
             tallest = tallest.max(block(c, &body));
-            if let Some((_, body)) = self.coverage_info(i) {
-                tallest = tallest.max(block(c, &body));
-            }
         }
         tallest + sc(16, dpi)
     }

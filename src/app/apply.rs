@@ -1,8 +1,8 @@
 //! The actions the windows send: apply flows, [`execute`] and [`dispatch`].
 
 use super::files::{
-    backup_has, edid_file_name, edid_option_file, ensure_file, hdr_file_name, hdr_profile_bytes, safe_name,
-    user_error,
+    backup_has, edid_file_name, edid_option_file, edid_profile_kind, edid_profile_name, ensure_file,
+    hdr_file_name, hdr_profile_bytes, safe_name, user_error,
 };
 use super::snapshot::{edid_hdr_defaults, sdr_options, set_error};
 use super::{
@@ -130,8 +130,8 @@ pub(super) fn install_edid(mon_idx: usize, set_default: bool) -> Result<String, 
         .monitors
         .get(&m.key)
         .and_then(|e| e.edid_profile.clone());
-    let file = edid_file_name(&name, &m.key, current.as_deref());
-    let bytes = icc_write::build_sdr_profile(&format!("{name} (EDID)"), &edid.primaries, edid.trc());
+    let file = edid_file_name(&name, &m.key);
+    let bytes = icc_write::build_sdr_profile(&edid_profile_name(&name, false), &edid.primaries, edid.trc());
 
     save_raw_edid(&m, &edid.raw);
     wcs::install_profile(&file, &bytes).map_err(|e| fail(&e))?;
@@ -150,11 +150,42 @@ pub(super) fn install_edid(mon_idx: usize, set_default: bool) -> Result<String, 
         e.edid_profile = Some(file.clone());
         e.sdr = Some(file.clone());
     });
+    if let Some(old) = current.filter(|old| !eq(old, &file)) {
+        retire_old_edid_profile(&m, old);
+    }
     log(&format!(
         "EDID profile {file} applied to monitor {} ({})",
         m.num, m.key
     ));
     Ok(format!("Applied EDID profile to monitor {}", m.num))
+}
+
+/// The EDID profile was built again under a new name: removes the one with the older name from `m` and deletes
+/// it, unless it isn't Spectrum's or another monitor still uses it (names without the monitor key could be
+/// shared by two identical monitors). Failures are only logged.
+fn retire_old_edid_profile(m: &Monitor, old: String) {
+    if edid_profile_kind(&old) != Some(false) {
+        return;
+    }
+    if let Err(e) = wcs::disassociate(m, &old, false) {
+        log(&format!(
+            "read edid: removing old {old} from monitor {}: {e}",
+            m.num
+        ));
+    }
+    let cfg = Config::load();
+    let still_used = cfg.monitors.values().any(|e| {
+        [&e.edid_profile, &e.sdr]
+            .into_iter()
+            .flatten()
+            .any(|f| eq(f, &old))
+    });
+    if !still_used {
+        if let Err(e) = wcs::delete_profile(&old) {
+            log(&format!("read edid: deleting old {old}: {e}"));
+        }
+        super::files::forget_label(&old);
+    }
 }
 
 /// Waits up to a second for monitor `mon_idx` to report the HDR state `on`.
@@ -263,11 +294,19 @@ pub(super) fn retire_hdr_profile(m: &Monitor, file: &str) -> Result<(), String> 
     }
 }
 
-/// Windows' own "SDR content brightness" (not part of the MHC2 profile).
+/// Live SDR content brightness while the slider moves: walks Windows' level toward `nits` without waiting,
+/// logging or re-reading the monitors. The [`UiAction::SetSdrWhite`] sent when the edit ends finishes it.
+pub fn preview_sdr_white(mon_idx: usize, nits: f64) {
+    if let Some(m) = super::cached_monitors().into_iter().nth(mon_idx) {
+        crate::sdr_ramp::preview(&m, nits);
+    }
+}
+
+/// Windows' own "SDR content brightness" (not part of the MHC2 profile), walked there level by level.
 fn set_sdr_white(mon_idx: usize, nits: f64) -> Result<String, String> {
     let m = monitor_at(mon_idx)?;
     let nits = monitors::round_sdr_white_nits(nits);
-    if let Err(e) = monitors::set_sdr_white_nits(&m, nits) {
+    if let Err(e) = crate::sdr_ramp::set(&m, nits) {
         log(&format!("set sdr white on monitor {}: {e}", m.num));
         return Err(format!(
             "Couldn't set SDR content on monitor {}. Check Settings \u{203a} Display \u{203a} HDR.",

@@ -8,7 +8,7 @@
   "gamut": {
     "width": 890,
     "height": 610,
-    "plot": { "left": 56, "top": 40, "right": 566, "bottom": 580 },
+    "plot": { "left": 56, "top": 16, "right": 566, "bottom": 580 },
     "domain": { "xMin": -0.05, "xMax": 0.8, "yMax": 0.9 }
   }
 }

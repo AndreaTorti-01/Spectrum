@@ -1,7 +1,7 @@
 //! Driver-update survival ([`reconcile`]), the debug wipe and "Remove all Spectrum profiles".
 
 use super::apply::retire_hdr_profile;
-use super::files::{ensure_file, hdr_file_name, hdr_profile_bytes, is_ours};
+use super::files::{ensure_file, hdr_file_name, hdr_profile_bytes, is_ours, legacy_hdr_file_name};
 use super::{contains_ci, enumerate_cached, eq, monitor_name, Config, Monitor, MonitorCfg};
 use crate::monitors;
 use crate::util::log;
@@ -174,8 +174,10 @@ pub fn wipe_monitor(num: u32) -> Result<Vec<String>, String> {
 fn known_files(m: &Monitor, cfg: &Config, hdr: bool) -> Vec<String> {
     let mut files: Vec<String> = Vec::new();
     if hdr {
-        files.push(hdr_file_name(m, "A"));
-        files.push(hdr_file_name(m, "B"));
+        for suffix in ["A", "B"] {
+            files.push(hdr_file_name(m, suffix));
+            files.push(legacy_hdr_file_name(m, suffix));
+        }
     } else {
         files.extend(
             wcs::REFERENCE_PROFILES
@@ -258,7 +260,12 @@ mod tests {
         );
         assert_eq!(
             known_files(&m, &cfg, true),
-            [hdr_file_name(&m, "A"), hdr_file_name(&m, "B")]
+            [
+                hdr_file_name(&m, "A"),
+                legacy_hdr_file_name(&m, "A"),
+                hdr_file_name(&m, "B"),
+                legacy_hdr_file_name(&m, "B")
+            ]
         );
         let entry = cfg.monitor_mut(&m.key);
         entry.edid_profile = Some("Spectrum Old EDID.icm".into());
@@ -268,7 +275,7 @@ mod tests {
         assert!(contains_ci(&sdr, "Spectrum Old EDID.icm"));
         assert!(!contains_ci(&sdr, "Vendor.icm"), "only Spectrum's own files");
         // The configured HDR name is already in the list (case-insensitively).
-        assert_eq!(known_files(&m, &cfg, true).len(), 2);
+        assert_eq!(known_files(&m, &cfg, true).len(), 4);
     }
 
     #[test]

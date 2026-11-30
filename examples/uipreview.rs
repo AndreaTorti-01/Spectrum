@@ -38,8 +38,8 @@ fn mock_state(args: &[String]) -> UiState {
         .unwrap_or(2);
     let opts = vec![
         (
-            "QD-OLED 27 (from EDID)".to_string(),
-            "Spectrum MAG.icm".to_string(),
+            "QD-OLED 27 SDR (EDID)".to_string(),
+            "Spectrum QD-OLED 27 SPC-0001-00000000 SDR (EDID).icm".to_string(),
         ),
         ("sRGB".to_string(), "sRGB Color Space Profile.icm".to_string()),
         ("Display P3".to_string(), "Spectrum Display P3.icm".to_string()),
@@ -251,7 +251,10 @@ fn main() {
         }
         "gamut" => {
             ui::set_mock(Some(mock_state(&args)));
-            ui::gamut_window::open(Some("Spectrum QD-OLED 27 EDID.icm".into()), 0);
+            ui::gamut_window::open(
+                Some("Spectrum QD-OLED 27 SPC-0001-00000000 SDR (EDID).icm".into()),
+                0,
+            );
             pump(secs, || !gamut_open());
         }
         "identify" => {

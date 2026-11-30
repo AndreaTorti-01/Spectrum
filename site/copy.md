@@ -48,8 +48,8 @@ The main window screenshot with its callouts, then a taskbar mock whose tray ico
 - Callout 2 (SDR dropdown): "Select color profile" (3 words; the owner's wording)
 - Callout 3 (Read from monitor): "Trigger EDID: download the right color profile from the monitor itself" (11 words; the owner's wording)
 - Label (taskbar mock): "Spectrum" (tray icon tooltip)
-- Alt (tray menu, light): "Spectrum tray menu, light theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit."
-- Alt (tray menu, dark): "Spectrum tray menu, dark theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit."
+- Alt (tray menu, light): "Spectrum tray menu, light theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 SDR (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit."
+- Alt (tray menu, dark): "Spectrum tray menu, dark theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 SDR (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit."
 - Alt (light): "Spectrum main window, light theme. A map of the connected monitors, an SDR profile dropdown, Read from monitor and Compare gamuts… buttons, an HDR toggle with four sliders, and a Start with Windows checkbox."
 - Alt (dark): "Spectrum main window, dark theme. A map of the connected monitors, an SDR profile dropdown, Read from monitor and Compare gamuts… buttons, an HDR toggle with four sliders, and a Start with Windows checkbox."
 

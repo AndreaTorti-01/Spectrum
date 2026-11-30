@@ -61,15 +61,9 @@ impl Gamut {
         self.draw_info(c, &th, &geo);
     }
 
-    /// Left half: heading, locus fill, grid with axis labels, locus outline with wavelengths, triangles.
+    /// Left half: locus fill, grid with axis labels, locus outline with wavelengths, triangles. No heading: the
+    /// plot's top lines up with the list on the right.
     fn draw_plot(&mut self, c: &mut Canvas, th: &Theme, geo: &Geo) {
-        c.text(
-            geo.head_l,
-            "CIE 1931 xy chromaticity",
-            self.fonts.subtitle,
-            th.text,
-            TA_LEFT,
-        );
         c.fill_rect(geo.plot, th.surface);
         if let Some(h) = self.horseshoe.as_mut() {
             c.blit_masked(geo.plot.l, geo.plot.t, h);
@@ -277,13 +271,6 @@ impl Gamut {
             draw_scrollbar(c, th, &bar, self.drag.is_some(), dpi);
         }
         c.stroke_rrect(geo.panel, radius, scf(1.0, dpi).floor().max(1.0), th.line, 1.0);
-        c.text(
-            geo.head_r,
-            "Compare gamuts",
-            self.fonts.subtitle,
-            th.text,
-            TA_LEFT,
-        );
     }
 
     /// "N more" at the bottom right while entries are hidden below the viewport.
@@ -312,28 +299,30 @@ impl Gamut {
         c.text(pill, &label, self.fonts.caption, th.text_dim, TA_CENTER);
     }
 
-    /// One info block anchored to the bottom of the right column, under a divider.
+    /// The hovered row's info, anchored to the bottom of the right column under a divider. Empty (no divider
+    /// either) while nothing is hovered.
     fn draw_info(&self, c: &mut Canvas, th: &Theme, geo: &Geo) {
         let (dpi, info) = (self.dpi, geo.info);
+        let Some((title, body)) = self.info() else {
+            return;
+        };
         let mut y = info.b;
-        if let Some((title, body)) = self.info() {
-            let h = c.measure_wrapped(info.w(), &body, self.fonts.caption);
-            y -= h;
-            c.text_wrapped(
-                R::new(info.l, y, info.r, y + h),
-                &body,
-                self.fonts.caption,
-                th.text_dim,
-            );
-            y -= sc(18, dpi);
-            c.text(
-                R::new(info.l, y, info.r, y + sc(18, dpi)),
-                &title,
-                self.fonts.strong,
-                th.text,
-                TA_LEFT,
-            );
-        }
+        let h = c.measure_wrapped(info.w(), &body, self.fonts.caption);
+        y -= h;
+        c.text_wrapped(
+            R::new(info.l, y, info.r, y + h),
+            &body,
+            self.fonts.caption,
+            th.text_dim,
+        );
+        y -= sc(18, dpi);
+        c.text(
+            R::new(info.l, y, info.r, y + sc(18, dpi)),
+            &title,
+            self.fonts.strong,
+            th.text,
+            TA_LEFT,
+        );
         let line_y = info.t + sc(8, dpi);
         c.fill_rect(
             R::new(info.l, line_y, info.r, line_y + sc(1, dpi).max(1)),

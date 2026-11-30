@@ -77,13 +77,13 @@ Copyright and trademark info: © 2026 Andrea Torti. MIT License.
 
 ## Screenshots
 
-PNG, 1920 × 1080, in `docs/store/`, each in a light and a dark version (`-light.png`, `-dark.png`); upload one set. Paste each caption into the screenshot's caption field; it matches the line drawn in the image. Re-render with `cd site; npm run store-shots` (needs `target\release\Spectrum.exe`, or pass `-- --exe <path>`).
+PNG, 1920 × 1080, in `docs/store/`, one set. The first shows light and dark on either side of a diagonal; the others alternate light and dark. Paste each caption into the screenshot's caption field; it matches the line drawn in the image (the owner's wording). Re-render with `cd site; npm run store-shots` (needs `target\release\Spectrum.exe`, or pass `-- --exe <path>`).
 
-- `store-1-main-<theme>.png`: Color profile and HDR for each monitor
-- `store-2-tray-<theme>.png`: Switch color profiles from the tray menu
-- `store-3-gamut-<theme>.png`: Monitor gamut on the CIE 1931 diagram
-- `store-4-profiles-<theme>.png`: Profiles and the monitors that use them
-- `store-5-hdr-<theme>.png`: Tune the HDR profile Windows applies
+- `store-1-main.png`: Easily manage color profiles and HDR
+- `store-2-tray.png`: Switch color profiles from the tray menu
+- `store-3-gamut.png`: Visually compare your profiles
+- `store-4-profiles.png`: View and manage all the installed profiles
+- `store-5-hdr.png`: Finely tune HDR
 
 ## Submission options
 
@@ -92,6 +92,10 @@ Publishing hold: "Don't publish this submission until I select Publish now".
 Restricted capability `runFullTrust`, justification:
 
 > Spectrum is a Win32 desktop tray app. It needs full trust to write ICC and MHC2 color profiles to the Windows color folder, to set per-user display profile associations through the Windows Color System API (ColorProfileAddDisplayAssociation, ColorProfileSetDisplayDefaultAssociation), and to read and set HDR state and SDR white level through DisplayConfig. These APIs are not available to a partial-trust app.
+
+Restricted capability `unvirtualizedResources`, justification:
+
+> Windows stores per-user display profile associations under HKEY_CURRENT_USER\Software\Microsoft\Windows NT\CurrentVersion\ICM. Spectrum excludes only that key from registry write virtualization, so the associations it sets reach the Windows Color System and the profiles are applied to the monitor. Without the exclusion the writes land in the package's private registry and Windows never sees them.
 
 Notes for certification:
 

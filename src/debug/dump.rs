@@ -503,7 +503,7 @@ mod tests {
         let st = crate::showcase::state();
         let lines = sdr_option_lines(&st.monitors[0], "  ");
         assert!(lines.starts_with(
-            "  [0] QD-OLED 27 (EDID) (Spectrum QD-OLED 27 SPC-0001-00000000 EDID.icm)  <- current\n"
+            "  [0] QD-OLED 27 SDR (EDID) (Spectrum QD-OLED 27 SPC-0001-00000000 SDR (EDID).icm)  <- current\n"
         ));
         assert_eq!(lines.lines().count(), 7);
         let r = st.monitors[0].reported.unwrap();

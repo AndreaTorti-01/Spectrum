@@ -1,6 +1,6 @@
 //! The UI contract types and [`snapshot`], the state every window reads.
 
-use super::files::{edid_option_file, is_ours, profile_label};
+use super::files::{edid_option_file, edid_profile_name, is_ours, profile_label};
 use super::{contains_ci, enumerate_cached, eq, monitor_cfg, monitor_name, Config, Monitor, MonitorCfg};
 use crate::icc_read;
 use crate::icc_write::HdrParams;
@@ -114,7 +114,10 @@ pub(super) fn sdr_options(m: &Monitor, cfg: &MonitorCfg) -> (Vec<(String, String
     let is_our_hdr = |f: &str| cfg.hdr_file.as_deref().is_some_and(|h| eq(h, f));
     let mut list: Vec<(String, String)> = Vec::new();
     if m.edid.is_some() {
-        list.push((format!("{} (EDID)", monitor_name(m)), edid_option_file(m, cfg)));
+        list.push((
+            edid_profile_name(&monitor_name(m), false),
+            edid_option_file(m, cfg),
+        ));
     }
     for (_, label, file) in wcs::REFERENCE_PROFILES {
         list.push((label.into(), file.into()));

@@ -21,8 +21,9 @@ mod reconcile;
 mod snapshot;
 mod window;
 
-pub use apply::{dispatch, dispatch_result, execute, UiAction};
+pub use apply::{dispatch, dispatch_result, execute, preview_sdr_white, UiAction};
 pub use commands::{park_cursor_for_menu, post_command, raise, run_command, run_tray_cmd, show_tray_menu};
+pub use files::{edid_file_name, edid_profile_kind, edid_profile_name, hdr_file_name_for};
 pub use profiles::{delete_profile, list_profiles, used_by_text, ProfileKind, ProfileRow};
 pub use reconcile::{reconcile, remove_all_profiles, wipe_monitor};
 pub use snapshot::{edid_hdr_defaults, hdr_defaults_from, snapshot, HdrProfile, UiMonitor, UiState};

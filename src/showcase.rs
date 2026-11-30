@@ -3,7 +3,10 @@
 //! look the same everywhere. The monitor is a QD-OLED 27: its EDID is `tests/fixtures/edid_qdoled.bin`, and the
 //! profile rows are made up to match it. Extend this module when the UI gains state.
 
-use crate::app::{HdrProfile, ProfileKind, ProfileRow, UiMonitor, UiState};
+use crate::app::{
+    edid_file_name, edid_profile_name, hdr_file_name_for, HdrProfile, ProfileKind, ProfileRow, UiMonitor,
+    UiState,
+};
 use crate::color::{Primaries, STANDARD_SPACES};
 use crate::dxgi::Reported;
 use crate::edid::{parse as parse_edid, Edid};
@@ -20,17 +23,17 @@ pub fn monitor_edid() -> Edid {
 
 /// SDR profile file the EDID profile is written as, and HDR profile file, for the showcase monitor.
 fn edid_file(e: &Edid) -> String {
-    format!("Spectrum {} {} EDID.icm", e.display_name(), e.key())
+    edid_file_name(&e.display_name(), &e.key())
 }
 
 fn hdr_file(e: &Edid) -> String {
-    format!("Spectrum HDR {} A.icc", e.key())
+    hdr_file_name_for(&e.display_name(), &e.key(), "A")
 }
 
 /// The one monitor, HDR on, with the Advanced rows expanded.
 pub fn state() -> UiState {
     let e = monitor_edid();
-    let mut sdr_options = vec![(format!("{} (EDID)", e.display_name()), edid_file(&e))];
+    let mut sdr_options = vec![(edid_profile_name(&e.display_name(), false), edid_file(&e))];
     sdr_options.extend(
         REFERENCE_PROFILES
             .iter()
@@ -91,14 +94,14 @@ pub fn profiles() -> Vec<ProfileRow> {
     vec![
         ProfileRow {
             file: edid_file(&e),
-            name: format!("{} (EDID)", e.display_name()),
+            name: edid_profile_name(&e.display_name(), false),
             kind: ProfileKind::Sdr,
             used: used.clone(),
             deletable: Ok(()),
         },
         ProfileRow {
             file: hdr_file(&e),
-            name: format!("{} HDR", e.display_name()),
+            name: edid_profile_name(&e.display_name(), true),
             kind: ProfileKind::Hdr,
             used,
             deletable: Ok(()),
@@ -127,15 +130,15 @@ pub fn gamut_profiles() -> Vec<(String, String, Option<Primaries>, String)> {
     vec![
         (
             edid_file(&e),
-            format!("{} (EDID)", e.display_name()),
+            edid_profile_name(&e.display_name(), false),
             edid_prims,
             "Spectrum".to_string(),
         ),
         (
             hdr_file(&e),
-            format!("{} HDR", e.display_name()),
+            edid_profile_name(&e.display_name(), true),
             edid_prims,
-            "HDR".to_string(),
+            "Spectrum".to_string(),
         ),
         (
             "Display P3 calibrated.icm".to_string(),
@@ -173,10 +176,13 @@ mod tests {
         let m = &st.monitors[0];
         assert_eq!(
             m.sdr_options[m.sdr_current.unwrap()].1,
-            "Spectrum QD-OLED 27 SPC-0001-00000000 EDID.icm"
+            "Spectrum QD-OLED 27 SPC-0001-00000000 SDR (EDID).icm"
         );
         assert_eq!(m.sdr_cap(), Some(452));
-        assert_eq!(profiles()[1].file, "Spectrum HDR SPC-0001-00000000 A.icc");
+        assert_eq!(
+            profiles()[1].file,
+            "Spectrum QD-OLED 27 SPC-0001-00000000 HDR (EDID) A.icc"
+        );
     }
 
     #[test]
