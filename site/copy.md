@@ -1,6 +1,6 @@
 # Spectrum website copy
 
-Total prose words: 127 (budget 380; counts Headline, Hero text, Body, Caption, Callout, noscript and the footer line; excludes kickers, button and label lines, numbers, axis ticks, alt text and the gamut descriptions, which are the app's own strings)
+Total prose words: 116 (budget 380; counts Headline, Hero text, Body, Caption, Callout and noscript; excludes kickers, button and label lines, numbers, axis ticks, alt text and the gamut descriptions, which are the app's own strings)
 
 Line types: Headline, Hero text, Body, Caption, Callout and Noscript count as prose and carry a word count. Kicker, Button, Label, Alt, Aria and Description are UI text and are not counted. Placeholders in braces ({rx}, {area}) are filled by the builder from the measurement report and monitor.json. Coverage percentages are computed from monitor.json (checked by hand: 100, 98.4, 94.9 and 78.1).
 
@@ -21,8 +21,9 @@ UI labels quoted here match the app verbatim: "Read from monitor", "Compare gamu
 - Wordmark: "SPECTRUM"
 - Subtitle (beside the wordmark, hidden under 720 px): "Simple monitor color profile manager" (the owner's wording, also the README heading)
 - Link: "How it works" (jumps to section 3, main window)
-- Link: "GitHub"
-- Button: "Get it" (opens the Microsoft Store listing)
+- Link: "GitHub" (wide screens)
+- Icon link: GitHub mark (narrow screens, between the theme toggle and the badge; aria "Spectrum on GitHub")
+- Badge: Microsoft's Store badge, "Download from the Microsoft Store", small (opens the Microsoft Store listing; same alt text)
 - Icons: monitor, sun, moon (theme toggle states, no visible text)
 - Aria: "Theme: System" / "Theme: Light" / "Theme: Dark" (toggle), "Spectrum home" (wordmark link)
 
@@ -31,8 +32,6 @@ UI labels quoted here match the app verbatim: "Read from monitor", "Compare gamu
 - Kicker: "Windows 11 · MIT" (720 px and wider); "Your monitor already knows its colors." (narrower)
 - Headline: "Your monitor already knows its colors." (6 words, the owner's slogan; 720 px and wider); "Simple monitor color profile manager" (5 words, narrower, where the nav has no room for the subtitle)
 - Hero text: "Your monitor can already report to Windows which colors it can show: Spectrum helps you save it as a color profile. Spectrum also allows you to change your color profile with just one click, right from your system tray. With Spectrum you can easily toggle and tune HDR too. Free and open source." (52 words; the owner's official description, also at the top of the README, used verbatim)
-- Button: "Get it from Microsoft" (the Microsoft Store listing; Microsoft's own badge wording)
-- Button (ghost): "View on GitHub"
 - Canvas labels (mono): "sRGB" · "Display P3" · "Adobe RGB (1998)" · "QD-OLED 27" · "{area}% of CIE 1931 xy" (area computed live)
 - Canvas axis labels: wavelength ticks every 20 nm, "x" and "y"
 - Aria: "CIE 1931 xy chromaticity diagram. The gamut triangle morphs from sRGB through Display P3 and Adobe RGB (1998) to the author's monitor, a QD-OLED 27."
@@ -94,4 +93,3 @@ The main window screenshot with its callouts, then a taskbar mock whose tray ico
 - Text: "© 2026 Andrea Torti"
 - Link: "MIT license"
 - Link: "GitHub"
-- Footer line: "Built with Win32, GDI and a stubborn refusal to ship Electron." (11 words)

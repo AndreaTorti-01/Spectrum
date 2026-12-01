@@ -55,7 +55,6 @@ These read as machine-written, so avoid them unless there's a reason.
 - Prefer sentence case for headings, no emoji, no bold lead-in bullets, bold at most once per README section, bullets for parallel items (steps, flags, FAQ), no horizontal rules between README sections, and up to 3 badges (CI, release, license).
 - Plain, dry, confident. Second person or imperative, contractions fine. Write for an engineer who knows Windows, color profiles and HDR. Vary sentence length. One fragment per section is plenty.
 - Avoid a fictional "we". Use first person only if the owner supplies a reason for the README.
-- One joke per page is enough: the footer line "Built with Win32, GDI and a stubborn refusal to ship Electron."
 - Name real things: "Windows HDR Calibration app", "Settings › Display › Color profile". Mention DisplayCAL or ArgyllCMS mainly to say Spectrum doesn't need them.
 
 ## Review

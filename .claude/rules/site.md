@@ -14,9 +14,10 @@ Pictures pull the visitor in and text captions them. Copy follows `.claude/rules
 ## Stack
 
 - Vite 6 + TypeScript, no UI framework. `base: './'` so it works under `/<repo>/` on GitHub Pages. Build output is `site/dist`.
-- GSAP (ScrollTrigger, SplitText) and Lenis, synced through `lenis.on('scroll', ScrollTrigger.update)` and `gsap.ticker`. No three.js: slabs use CSS 3D transforms so screenshot text stays sharp. The hero diagram is Canvas 2D. Horseshoe fills are rendered at half resolution into an offscreen canvas in `requestIdleCallback` chunks (8 ms each); the HDR diagram fills only when near the viewport. Init steps in `main.ts` run in separate tasks. Short main-thread tasks matter here; check with `npm run shots -- --longtasks`.
+- GSAP (ScrollTrigger, SplitText) and Lenis, synced through `lenis.on('scroll', ScrollTrigger.update)` and `gsap.ticker`. No three.js. The hero diagram is Canvas 2D. Horseshoe fills are rendered at half resolution into an offscreen canvas in `requestIdleCallback` chunks (8 ms each); the HDR diagram fills only when near the viewport. Init steps in `main.ts` run in separate tasks. Short main-thread tasks matter here; check with `npm run shots -- --longtasks`.
+- The Store links are Microsoft's own badge, loaded from `get.microsoft.com` (black on the light theme, white on the dark), as Microsoft's badge guidelines have it embedded.
 - Fonts: `@fontsource-variable/archivo` (has the `wdth` axis) and `@fontsource/ibm-plex-mono`, self-hosted. Inter is avoided; it's the default every template reaches for.
-- `scripts/images.mjs` (sharp) turns `src/shots/*.png` into AVIF, WebP and PNG under `public/shots/`. `npm run build` runs it first.
+- `scripts/images.mjs` (sharp) turns `src/shots/*.png` into lossless WebP and PNG under `public/shots/` (lossy AVIF or WebP smears UI text). `npm run build` runs it first.
 - Budgets: JS at most 110 KB gzipped, CSS at most 20 KB gzipped, LCP image at most 180 KB.
 - Every URL (repo, Store, license, canonical, og:url, og:image, twitter:image) comes from `src/data/site.ts`; `build/html.ts` fills `%REPO%`, `%STORE%` (the Microsoft Store listing, from `STORE_ID`), `%LICENSE%` and `%SITE_URL%` in `index.html`. Change URLs in `site.ts` so they stay in sync.
 - Pages deploy through `.github/workflows/pages.yml`, which is `workflow_dispatch` only. Other triggers would publish on every push, which the owner doesn't want.
@@ -32,7 +33,7 @@ Pictures pull the visitor in and text captions them. Copy follows `.claude/rules
 
 ## Behaviors
 
-- Glass slab (`glassSlab.ts`): pointer-driven 3D tilt (about 9° and 7°), a moving specular highlight (`screen` blend at 14% in dark, `overlay` in light; `--spec-*` tokens), a conic spectral border and a blurred spectral caustic under the slab. The entry scrub (rotation and opacity to flat) runs from "top 95%" to "top 70%", then the slab stays still without a pointer. Reduced motion shows a flat image.
+- Slabs (the window screenshots): static, never transformed and drawn at their native size (main 440 px, gamut 890 px, tray menu 224 px), so on a 2x screen the 2x captures land pixel for pixel. A hairline edge (`--slab-edge`), a soft shadow and a faint blurred band of spectral light under the window (`.slab-caustic`, `--pedestal-a`). Nothing follows the pointer and nothing animates in on scroll. The tray menu is open from the start; its icon closes and reopens it.
 - Reveal (`reveal.ts`): only H1 and H2 animate. Characters rise and fade in (transform and opacity only); the Archivo `wdth` axis expands per word, because re-shaping variable-font text every frame is what makes long tasks. Only the H1 is split at load, each H2 in an idle callback shortly before it scrolls in. Body text never animates.
 - Hero (`hero.ts`): the gamut triangle autoplays sRGB, Display P3, Adobe RGB, then the monitor, and loops. Each state holds 1.6 s and the morph takes 0.7 s (`power2.inOut` on the vertex lerp, labels crossfade). It runs only while the hero is in view (IntersectionObserver) and the tab is visible. The hero is a normal section: it is not pinned and not scrubbed by scroll, because a pinned page that stops scrolling looks broken. Reduced motion and `?shot=` show the monitor state. The wavelength and axis labels stay fixed (no pointer parallax).
 - Spectral bar: a canvas computed per pixel from the CIE 1931 table. It is the section divider and the nav progress line.
@@ -42,7 +43,7 @@ Pictures pull the visitor in and text captions them. Copy follows `.claude/rules
 
 - Default follows the system (`prefers-color-scheme`). The nav has a 3-state icon toggle (monitor for System, sun for Light, moon for Dark; inline SVG, the aria-label names the state) stored in localStorage under `spectrum-theme`. The resolved theme is `data-theme` on `<html>`. `?theme=light|dark` overrides it for screenshots.
 - Every screenshot exists in both themes and each slab holds both pictures. CSS shows the one matching the resolved theme.
-- `traymenu-<theme>.png` is a 1x render of the tray menu replica, like the real menu at 100%. The site shows it at its natural 220 px width (`--menu-w`) and no larger, since upscaling a 1x image blurs it.
+- `traymenu-<theme>.png` is a 1x render of the tray menu replica, like the real menu at 100%. The site shows it at its natural 224 px width (`--menu-w`), never scaled.
 - Screenshots are the 2× client-area renders (`<surface>-<theme>.png`). A CSS title strip draws the title bar. The `*-1x.png` files have a drawn Windows title bar and are for the README only. Mixing them in puts a second title bar on the slab.
 
 ## Anti-AI look
@@ -62,5 +63,5 @@ npm run shots -- --out <dir>       # all sections, 1440x900 and 390x844 (DPR 2),
 ```
 
 - `npm run shots` (`scripts/shots.mjs`, no dependencies) starts `vite preview` if nothing listens on 4173, launches headless Edge with `--remote-debugging-port` and drives it over CDP with Node's global WebSocket. It emulates the device metrics (a plain `msedge --headless --screenshot --window-size=390,...` is laid out at about 500 px and captures before the page is ready, so it's a poor fit), loads `?shot=<id>&theme=<t>`, waits for fonts and `window.__shotReady`, and writes `<id>-<width>-<theme>.png` (default `../screenshots-raw/site`, gitignored). The scratchpad is a good place for checks.
-- Options: `--ids hero,hdr` (ids are the `<section id>` values in `index.html`, or `all`), `--sizes d,m`, `--themes dark`, `--reduced` (prefers-reduced-motion, files get `-rm`), `--nojs` (`-nojs`), `--hover window` (animated page, pointer over that slab, `-hover`), `--widths 320,360` (reports the nav edge), `--longtasks` (4x CPU throttle, prints the longest main-thread tasks from a DevTools trace and the long-task observer).
+- Options: `--ids hero,hdr` (ids are the `<section id>` values in `index.html`, or `all`), `--sizes d,m,d2` (d2 is 1440x900 at DPR 2, for checking that screenshots land pixel for pixel), `--themes dark`, `--reduced` (prefers-reduced-motion, files get `-rm`), `--nojs` (`-nojs`), `--hover window` (animated page, pointer over that slab, `-hover`), `--widths 320,360` (reports the nav edge), `--longtasks` (4x CPU throttle, prints the longest main-thread tasks from a DevTools trace and the long-task observer).
 - `?shot=<id>` freezes the page in its final static state at one section. Open each PNG and look at it: both themes, both sizes, reduced motion, no JS, one hover capture. A clean build is not enough. Also check console errors and the budgets.

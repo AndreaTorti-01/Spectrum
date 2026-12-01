@@ -54,51 +54,36 @@
   opacity: 0.35;
 }
 
+/* Slabs: the window screenshots, drawn at their native size and never transformed, so the 2x pixels land
+   1:1 on a 2x screen. A hairline edge, a soft shadow and a faint band of spectral light under the window, as if
+   the light that the gamut diagrams are about were passing through it. Static: nothing follows the pointer. */
 .slab {
   position: relative;
-  perspective: 1400px;
+  isolation: isolate;
 }
 .slab-sway,
 .slab-tilt {
   position: relative;
-  transform-style: preserve-3d;
 }
 .slab-tilt {
   border-radius: var(--r-win);
-  box-shadow: 0 var(--shy, 40px) 80px -20px rgba(var(--shadow-a), 0.55), 0 14px 28px -14px rgba(var(--shadow-a), 0.35);
-  will-change: transform;
-}
-.slab-spec,
-.slab-edge {
-  position: absolute;
-  pointer-events: none;
-}
-.slab-spec {
-  inset: 0;
-  border-radius: var(--r-win);
-  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, var(--spec-a)), transparent 60%);
-  mix-blend-mode: var(--spec-blend);
-  opacity: var(--spec-o);
-}
-.slab-edge {
-  inset: -1px;
-  padding: 1.5px;
-  border-radius: calc(var(--r-win) + 1px);
-  background: conic-gradient(from var(--angle, 0deg), #ff3b30, #ffcc00, #34c759, #00c7ff, #3a5bff, #ff3b30);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: 0.2;
+  box-shadow:
+    0 0 0 1px var(--slab-edge),
+    0 2px 6px rgba(var(--shadow-a), 0.12),
+    0 36px 72px -28px rgba(var(--shadow-a), 0.5);
 }
 .slab-caustic {
   position: absolute;
-  inset: auto 8% -6% 8%;
-  height: 18%;
   z-index: -1;
-  background: conic-gradient(from 90deg, #ff3b30, #ffcc00, #34c759, #00c7ff, #3a5bff, #ff3b30);
-  filter: blur(38px);
-  opacity: 0.28;
+  left: 10%;
+  right: 10%;
+  bottom: -34px;
+  height: 52px;
+  background: linear-gradient(90deg, #7a3cff, #2f6bff, #19c6d9, #5bd34a, #f1d12f, #ff8a2a, #ff3b30);
+  -webkit-mask: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+  filter: blur(14px);
+  opacity: var(--pedestal-a);
   pointer-events: none;
 }
 
@@ -127,11 +112,6 @@
 .hero .lead {
   margin-bottom: 32px;
   max-width: 44ch;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
 }
 .hero-diagram {
   grid-column: 7 / 13;
@@ -167,7 +147,7 @@ html:not(.js) .hero-diagram {
 
 /* ---------- main window and tray ---------- */
 .win {
-  --menu-w: 200px; /* the capture is 200 px wide and the Windows menu cannot be captured at 2x: never scale it up */
+  --menu-w: 224px; /* traymenu-*.png is 1x and 224 px wide: shown at exactly that size, never scaled */
   --menu-h: calc(var(--menu-w) * 1.22);
   padding-bottom: 0;
 }
@@ -182,14 +162,14 @@ html:not(.js) .hero-diagram {
   --col1: calc((100% - 11 * var(--gap)) / 12);
   padding-left: calc(var(--col1) + var(--gap));
 }
+/* 440 px: the native width of main-*.png (880 px at 2x). */
 .slab-main {
-  width: 480px;
+  width: 440px;
   max-width: 100%;
 }
 .callouts {
   position: absolute;
   inset: 32px 0 0 0; /* below the title strip: the fractions are of the screenshot only */
-  transform-style: preserve-3d;
   pointer-events: none;
 }
 .callout {
@@ -200,8 +180,6 @@ html:not(.js) .hero-diagram {
   height: 0;
   display: flex;
   align-items: center;
-  transform: translateZ(28px);
-  transform-style: preserve-3d;
 }
 .callout-dot {
   flex: none;
@@ -444,9 +422,12 @@ input[type="range"]:focus-visible {
   opacity: 1;
   margin-top: 10px;
 }
+/* 890 px: the native width of gamut-*.png (1780 px at 2x); narrower screens scale it down. */
 .slab-gamut {
   grid-column: 4 / 13;
-  margin-left: clamp(16px, 3vw, 48px);
+  justify-self: end;
+  width: 890px;
+  max-width: 100%;
 }
 .gamut-overlay {
   position: absolute;
@@ -545,8 +526,7 @@ input[type="range"]:focus-visible {
 .slab-tray .slab-tilt {
   border-radius: 8px;
 }
-.slab-tray .shot,
-.slab-tray .slab-spec {
+.slab-tray .shot {
   border-radius: 8px;
 }
 
@@ -697,8 +677,5 @@ input[type="range"]:focus-visible {
     order: 4;
     margin-bottom: 24px;
     font-size: 1.0625rem;
-  }
-  .hero .actions {
-    order: 5;
   }
 }

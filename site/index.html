@@ -52,7 +52,8 @@
         <a class="nav-link nav-hide-sm" href="#window">How it works</a>
         <a class="nav-link nav-hide-sm" href="%REPO%">GitHub</a>
         <button class="theme-toggle needs-js" type="button" aria-label="Theme: System"><svg class="ti ti-system" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1"/><path d="M5.5 14.5h5M8 11.5v3"/></svg><svg class="ti ti-light" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"/></svg><svg class="ti ti-dark" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z"/></svg></button>
-        <a class="btn btn-sm" href="%STORE%">Get it</a>
+        <a class="nav-gh nav-only-sm" href="%REPO%" aria-label="Spectrum on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="store-badge store-badge-sm" href="%STORE%"><img class="badge-for-light" src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download from the Microsoft Store" width="161" height="44"><img class="badge-for-dark" src="https://get.microsoft.com/images/en-us%20light.svg" alt="Download from the Microsoft Store" width="161" height="44"></a>
       </nav>
     </div>
     <div class="nav-bar" aria-hidden="true"><canvas class="spectral-canvas"></canvas></div>
@@ -69,10 +70,6 @@
             <p class="kicker"><span class="only-wide">Windows 11 · MIT</span><span class="only-narrow">Your monitor already knows its colors.</span></p>
             <h1 id="h-hero" class="display" data-reveal><span class="only-wide">Your monitor already knows its colors.</span><span class="only-narrow">Simple monitor color profile manager</span></h1>
             <p class="lead">Your monitor can already report to Windows which colors it can show: Spectrum helps you save it as a color profile. Spectrum also allows you to change your color profile with just one click, right from your system tray. With Spectrum you can easily toggle and tune HDR too. Free and open source.</p>
-            <div class="actions">
-              <a class="btn" href="%STORE%">Get it from Microsoft</a>
-              <a class="btn btn-ghost" href="%REPO%">View on GitHub</a>
-            </div>
           </div>
           <div class="hero-diagram">
             <canvas id="hero-cie" class="needs-js" role="img" aria-label="CIE 1931 xy chromaticity diagram. The gamut triangle morphs from sRGB through Display P3 and Adobe RGB (1998) to the author's monitor, a QD-OLED 27."></canvas>
@@ -89,12 +86,10 @@
         <h2 id="h-window" data-reveal>Monitor color profile switching, just one click away.</h2>
         <p class="caption">Spectrum lives in your system tray.</p>
         <div class="win-stage">
-          <figure class="slab slab-main" data-slab data-max-tilt="9">
+          <figure class="slab slab-main">
             <div class="slab-sway">
               <div class="slab-tilt">
-                <shot name="main" strip="Spectrum" alt-light="Spectrum main window, light theme. A map of the connected monitors, an SDR profile dropdown, Read from monitor, Compare gamuts… and Manage profiles… buttons, an HDR toggle with five sliders, and a Start with Windows checkbox." alt-dark="Spectrum main window, dark theme. A map of the connected monitors, an SDR profile dropdown, Read from monitor, Compare gamuts… and Manage profiles… buttons, an HDR toggle with five sliders, and a Start with Windows checkbox." sizes="(min-width: 900px) 480px, 92vw"></shot>
-                <i class="slab-spec"></i>
-                <i class="slab-edge"></i>
+                <shot name="main" strip="Spectrum" alt-light="Spectrum main window, light theme. A map of the connected monitors, an SDR profile dropdown, Read from monitor, Compare gamuts… and Manage profiles… buttons, an HDR toggle with five sliders, and a Start with Windows checkbox." alt-dark="Spectrum main window, dark theme. A map of the connected monitors, an SDR profile dropdown, Read from monitor, Compare gamuts… and Manage profiles… buttons, an HDR toggle with five sliders, and a Start with Windows checkbox." sizes="(min-width: 900px) 440px, 92vw"></shot>
                 <!--callouts-->
               </div>
             </div>
@@ -111,15 +106,12 @@
         <div class="taskbar-inner">
           <div class="taskbar-apps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="taskbar-tray">
-            <figure class="slab slab-tray" data-slab data-max-tilt="4" data-entry="none">
+            <figure class="slab slab-tray">
               <div class="slab-sway">
                 <div class="slab-tilt">
-                  <shot name="traymenu" alt-light="Spectrum tray menu, light theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 SDR (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit." alt-dark="Spectrum tray menu, dark theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 SDR (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit." sizes="(min-width: 900px) 320px, 70vw"></shot>
-                  <i class="slab-spec"></i>
-                  <i class="slab-edge"></i>
+                  <shot name="traymenu" alt-light="Spectrum tray menu, light theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 SDR (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit." alt-dark="Spectrum tray menu, dark theme. For each monitor, a radio list of SDR profiles (QD-OLED 27 SDR (EDID), sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020, DCI-P3), an HDR check item, then Open Spectrum and Exit." sizes="224px"></shot>
                 </div>
               </div>
-              <i class="slab-caustic"></i>
             </figure>
             <button class="tray-icon" type="button" aria-expanded="true" aria-label="Spectrum"><!--prism:22--><span class="tray-tip" aria-hidden="true">Spectrum</span></button>
           </div>
@@ -180,13 +172,11 @@
           <ul class="spec-list" aria-label="Reference spaces">
             <!--spec-rows-->
           </ul>
-          <figure class="slab slab-gamut" data-slab data-max-tilt="7">
+          <figure class="slab slab-gamut">
             <div class="slab-sway">
               <div class="slab-tilt">
-                <shot name="gamut" strip="Spectrum: compare gamuts" alt-light="Spectrum gamut window, light theme. A CIE 1931 xy diagram with gamut triangles, and a checklist of color spaces with coverage figures." alt-dark="Spectrum gamut window, dark theme. A CIE 1931 xy diagram with gamut triangles, and a checklist of color spaces with coverage figures." sizes="(min-width: 900px) 62vw, 92vw"></shot>
+                <shot name="gamut" strip="Spectrum: compare gamuts" alt-light="Spectrum gamut window, light theme. A CIE 1931 xy diagram with gamut triangles, and a checklist of color spaces with coverage figures." alt-dark="Spectrum gamut window, dark theme. A CIE 1931 xy diagram with gamut triangles, and a checklist of color spaces with coverage figures." sizes="(min-width: 900px) 890px, 92vw"></shot>
                 <svg class="gamut-overlay" aria-hidden="true" preserveAspectRatio="none"></svg>
-                <i class="slab-spec"></i>
-                <i class="slab-edge"></i>
               </div>
             </div>
             <i class="slab-caustic"></i>
@@ -203,7 +193,6 @@
       <span>© 2026 Andrea Torti</span>
       <a href="%LICENSE%">MIT license</a>
       <a href="%REPO%">GitHub</a>
-      <p>Built with Win32, GDI and a stubborn refusal to ship Electron.</p>
     </div>
   </footer>
 

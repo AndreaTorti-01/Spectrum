@@ -44,7 +44,6 @@ function picture(key: string, info: ShotInfo, alt: string, sizes: string, theme:
     `<div class="shot th-${theme}">` +
     (strip && info.scale === 2 ? titlebar(strip, "tb" + key) : "") +
     `<picture>` +
-    `<source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">` +
     `<source type="image/webp" srcset="${set("webp")}" sizes="${sizes}">` +
     `<img src="./shots/${key}.png" srcset="${set("png")}" sizes="${sizes}" width="${info.w}" height="${info.h}" alt="${esc(alt)}" decoding="async"${eager ? "" : ' loading="lazy"'}>` +
     `</picture></div>`

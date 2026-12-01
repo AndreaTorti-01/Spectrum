@@ -38,35 +38,31 @@ IARC questionnaire. Category: app (utility). Answer No to every question: no use
 
 ## Store listing (English)
 
+Description, short description, product features and screenshot captions are the owner's wording; paste them as they are.
+
 Product name: Spectrum: Monitor Color Profiles Manager
 
 Description:
 
-> Your monitor can already report to Windows which colors it can show: Spectrum helps you save it as a color profile. Spectrum also allows you to change your color profile with just one click, right from your system tray. With Spectrum you can easily toggle and tune HDR too. Free and open source.
+> Your monitor can already report to Windows which colors it can show: Spectrum helps you save it as a color profile. Spectrum also allows you to change your color profile with just one click, right from your system tray. With Spectrum you can easily toggle and tune HDR too.
 >
-> Read from monitor builds an ICC profile from the primaries and white point in your monitor's EDID. The tray menu lists the profiles of every monitor, and one click makes one the Windows default. Six reference spaces are included: sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020 and DCI-P3.
->
-> On an HDR display, Spectrum writes an HDR profile in the same format as the Windows HDR Calibration app, with sliders for black level, peak brightness, full-frame brightness and saturation, and sets SDR content brightness. The HDR controls appear only on displays that support HDR.
->
-> Compare gamuts draws your monitor's gamut over the CIE 1931 diagram with its coverage of each reference space.
->
-> Spectrum changes Windows color profiles and HDR settings only when you choose a profile or move a slider. To put Windows back on its own profiles, open Manage profiles in the main window and click Remove all Spectrum profiles before you uninstall. Profiles you applied otherwise keep working after an uninstall.
+> The compare gamuts view lets you easily compare gamuts of your installed color profiles against six reference ones: sRGB, Display P3, Adobe RGB, ProPhoto RGB, Rec. 2020 and DCI-P3.
 >
 > Spectrum makes no network connections and collects no data.
+>
+> Free and open source.
 
 Short description:
 
-> Builds ICC and HDR color profiles from your monitor's EDID and switches them from the system tray, one click per monitor.
+> Easily manage color profiles and tune HDR with Spectrum
 
 Product features:
 
-- Builds an ICC profile from the monitor's EDID
-- Switches the default color profile from the tray
-- Writes HDR profiles in the Windows HDR Calibration app format
-- Tunes black level, peak and full-frame brightness and saturation
-- Sets SDR content brightness in HDR
-- Compares gamuts on the CIE 1931 diagram
-- Restores profiles that a driver update dropped
+- Build an ICC profile from the monitor's EDID
+- Switch color profile from the tray
+- Finetune HDR calibration settings, including black level, peak and full-frame brightness and saturation.
+- Set SDR content brightness in HDR, in nits
+- Compare gamuts of your color profiles
 
 Search terms (7 at most): color profile, ICC, HDR calibration, EDID, monitor, gamut, display
 

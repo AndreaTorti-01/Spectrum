@@ -1,4 +1,4 @@
-// Turns site/src/shots/*.png into AVIF, WebP and PNG under public/shots/, and writes
+// Turns site/src/shots/*.png into lossless WebP and PNG under public/shots/ (lossy codecs smear UI text), and writes
 // src/generated/shots.json (logical size per shot) for the HTML template. Safe to re-run any time.
 //
 // Naming: {main,gamut,traymenu,hdr}-{light,dark}.png. If "<name>-1x.png" exists, "<name>.png" is the
@@ -27,8 +27,7 @@ mkdirSync(gen, { recursive: true });
 
 async function emit(file, base) {
   const img = sharp(file);
-  await img.clone().avif({ quality: 62, effort: 7, chromaSubsampling: "4:4:4" }).toFile(base + ".avif");
-  await img.clone().webp({ quality: 88, effort: 6, smartSubsample: true }).toFile(base + ".webp");
+  await img.clone().webp({ lossless: true, effort: 6 }).toFile(base + ".webp");
   await img.clone().png({ compressionLevel: 9, palette: false }).toFile(base + ".png");
 }
 

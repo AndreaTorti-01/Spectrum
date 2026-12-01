@@ -165,8 +165,27 @@ h2 {
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
-.btn-sm {
-  padding: 10px 14px;
+/* Microsoft's own Store badge (served by Microsoft): the black one on the light theme, the white one on the dark. */
+.store-badge {
+  display: inline-flex;
+  border-radius: 6px;
+}
+.store-badge img {
+  height: 48px;
+  width: auto;
+}
+.store-badge-sm img {
+  height: 36px;
+}
+.store-badge .badge-for-light {
+  display: var(--show-light);
+}
+.store-badge .badge-for-dark {
+  display: var(--show-dark);
+}
+.store-badge:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 html:not(.js) .needs-js {

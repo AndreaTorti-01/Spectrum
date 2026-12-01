@@ -24,7 +24,6 @@ import { initNav } from "./modules/nav.ts";
 import { initSpectralBars } from "./modules/spectralBar.ts";
 import { initReveal } from "./modules/reveal.ts";
 import { initHero } from "./modules/hero.ts";
-import { initSlabs } from "./modules/glassSlab.ts";
 import { initHdrLab } from "./modules/hdrLab.ts";
 import { initCallouts, initGamut, initTray } from "./modules/sections.ts";
 
@@ -65,7 +64,7 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
 
 /** Lets the browser paint and handle input between two init steps, so no single task runs long. */
 const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
-for (const step of [initSpectralBars, initReveal, initHero, initHdrLab, initSlabs, initCallouts, initGamut, initTray]) {
+for (const step of [initSpectralBars, initReveal, initHero, initHdrLab, initCallouts, initGamut, initTray]) {
   step();
   if (!isStatic) await nextTask();
 }

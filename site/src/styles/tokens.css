@@ -35,10 +35,9 @@
   --show-dark: block;
   --shadow-a: 0, 0, 0;
   --horseshoe-alpha: 0.36;
-  /* specular highlight on the glass slabs: screen on the dark UI, overlay on the light one */
-  --spec-blend: screen;
-  --spec-a: 0.14;
-  --spec-o: 1;
+  /* slab edge hairline and spectral pedestal under the window screenshots */
+  --slab-edge: rgba(255, 255, 255, 0.07);
+  --pedestal-a: 0.2;
   color-scheme: dark;
 
   --acc-1: #ff5a3c;
@@ -74,9 +73,8 @@
   --show-dark: none;
   --shadow-a: 40, 30, 15;
   --horseshoe-alpha: 0.4;
-  --spec-blend: overlay;
-  --spec-a: 0.22;
-  --spec-o: 0.6;
+  --slab-edge: rgba(22, 20, 18, 0.1);
+  --pedestal-a: 0.14;
   --c-r: #c2361b;
   --c-g: #46780b;
   --c-b: #1b66ad;
@@ -94,9 +92,8 @@
     --show-dark: none;
     --shadow-a: 40, 30, 15;
     --horseshoe-alpha: 0.4;
-    --spec-blend: overlay;
-    --spec-a: 0.22;
-    --spec-o: 0.6;
+    --slab-edge: rgba(22, 20, 18, 0.1);
+    --pedestal-a: 0.14;
     --c-r: #c2361b;
     --c-g: #46780b;
     --c-b: #1b66ad;

@@ -80,13 +80,12 @@ export function initTray() {
     open = next;
     icon.setAttribute("aria-expanded", String(open));
     if (open) {
-      gsap.fromTo(menu, { scale: 0.92, opacity: 0, y: 14, display: "block", transformOrigin: "100% 100%" }, { scale: 1, opacity: 1, y: 0, duration: 0.7, ease: "back.out(1.6)" });
+      // Ends with no transform left on the menu, so its 1x pixels map 1:1 again.
+      gsap.fromTo(menu, { scale: 0.92, opacity: 0, y: 14, display: "block", transformOrigin: "100% 100%" }, { scale: 1, opacity: 1, y: 0, duration: 0.7, ease: "back.out(1.6)", clearProps: "transform" });
     } else {
       gsap.to(menu, { scale: 0.94, opacity: 0, y: 10, duration: 0.2, ease: "power2.in", onComplete: () => void gsap.set(menu, { display: "none" }) });
     }
   };
+  // The menu is open from the start; the icon closes and reopens it.
   icon.addEventListener("click", () => set(!open));
-  if (isStatic) return;
-  gsap.set(menu, { opacity: 0, scale: 0.92, transformOrigin: "100% 100%" });
-  ScrollTrigger.create({ trigger: bar, start: "top 92%", once: true, onEnter: () => set(true) });
 }

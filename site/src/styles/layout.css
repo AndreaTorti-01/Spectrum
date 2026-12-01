@@ -142,16 +142,47 @@
   position: relative;
 }
 
+/* GitHub mark in the header: narrow screens only, where the text links are hidden. */
+.nav-gh {
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink);
+}
+.nav-gh svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.nav-gh:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 @media (max-width: 899px) {
   .nav-hide-sm {
     display: none;
+  }
+  .nav-only-sm {
+    display: inline-grid;
+  }
+  .brand svg {
+    width: 24px;
+    height: auto;
+  }
+  .brand-word {
+    font-size: 1rem;
+  }
+  .store-badge-sm img {
+    height: 30px;
   }
   .spectral-ticks li:nth-child(even) {
     display: none;
   }
 }
 
-/* 320 px: keep the Get it button inside the viewport. */
+/* 320 px: keep the Store badge inside the viewport. */
 @media (max-width: 359px) {
   .nav-inner {
     gap: 8px;
@@ -163,10 +194,10 @@
     gap: 8px;
   }
   .brand-word {
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
-  .btn-sm {
-    padding: 10px;
+  .store-badge-sm img {
+    height: 28px;
   }
 }
 
