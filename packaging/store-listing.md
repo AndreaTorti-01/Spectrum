@@ -71,6 +71,10 @@ App tile icon: `target/store-tile.png` (300 × 300, written by `cargo build`).
 
 Copyright and trademark info: © 2026 Andrea Torti. MIT License.
 
+## What's new
+
+Per-version text for "What's new in this version" is in `docs/store-updates.md`.
+
 ## Screenshots
 
 PNG, 1920 × 1080, in `docs/store/`, one set. The first shows light and dark on either side of a diagonal; the others alternate light and dark. Paste each caption into the screenshot's caption field; it matches the line drawn in the image (the owner's wording). Re-render with `cd site; npm run store-shots` (needs `target\release\Spectrum.exe`, or pass `-- --exe <path>`).

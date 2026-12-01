@@ -13,8 +13,9 @@ env:
   CARGO_TERM_COLOR: always
 
 # Builds the MSIX package for the Partner Center upload (the Store signs it) and, on a tag, writes a GitHub
-# release with the notes and a link to the Store. The release has no binaries and is not marked latest, so
-# the frozen 0.1 line's releases/latest/download/SpectrumSetup.exe keeps working. A manual run only builds.
+# release with the version's notes from docs/store-updates.md, a link to the Store and the .msix attached. It is
+# not marked latest, so the frozen 0.1 line's releases/latest/download/SpectrumSetup.exe keeps working. A
+# manual run only builds.
 
 jobs:
   package:
@@ -54,13 +55,27 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Download the MSIX package
+        uses: actions/download-artifact@v4
+        with:
+          name: Spectrum-msix
+          path: artifact
+
       - name: Write the release notes
+        # This version's section of docs/store-updates.md (the Store's "What's new" text), then the Store link.
         run: |
-          echo "Get Spectrum from the Microsoft Store: https://andreatorti-01.github.io/Spectrum/" > notes.md
+          version="${GITHUB_REF_NAME#v}"
+          awk -v h="## $version" '$0 == h { on = 1; next } on && /^## / { exit } on' docs/store-updates.md > notes.md
+          if [ ! -s notes.md ]; then echo "No section for $version in docs/store-updates.md" >&2; exit 1; fi
+          printf '\nGet Spectrum from the Microsoft Store: https://andreatorti-01.github.io/Spectrum/\n\nThe .msix is the package submitted to the Store, unsigned (the Store signs it), so Windows will not install it directly.\n' >> notes.md
+          cat notes.md
 
       - name: Create the release
         uses: softprops/action-gh-release@v2
         with:
           body_path: notes.md
-          generate_release_notes: true
+          files: artifact/Spectrum-*.msix
           make_latest: false

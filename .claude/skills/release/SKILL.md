@@ -29,9 +29,12 @@ If the UI or the site visuals changed since the last screenshots, refresh them f
 skill. Before a public submission, offer the owner the WACK run that `build-msix.ps1 -Register` prints (it
 needs an elevated shell, so the owner runs it).
 
-## 2. Bump the version
+## 2. Bump the version and write what's new
 
-Only `Cargo.toml` holds it; `build-msix.ps1` writes `X.Y.Z.0` into the manifest (the Store reserves the
+Add a `## X.Y.Z` section on top of `docs/store-updates.md`: the Store's "What's new in this version" text
+(1500 characters at most), also the GitHub release notes. The release run fails without it.
+
+Only `Cargo.toml` holds the version; `build-msix.ps1` writes `X.Y.Z.0` into the manifest (the Store reserves the
 fourth field). A Store update must have a higher version than the live one, and a flight build higher than
 the public one.
 
@@ -54,8 +57,14 @@ git switch dev
 ```
 
 The `v*` tag starts `.github/workflows/release.yml`: it builds `Spectrum-X.Y.Z.msix` (unsigned; the Store
-signs it) and `store-tile.png` into the `Spectrum-msix` artifact, and creates a GitHub release with notes
-and a link to the site, no binaries, not marked latest (the 0.1 line keeps `releases/latest`).
+signs it) and `store-tile.png` into the `Spectrum-msix` artifact, and creates a GitHub release with the
+version's section of `docs/store-updates.md`, a link to the site and the `.msix` attached, not marked latest
+(the 0.1 line keeps `releases/latest`).
+
+To try the exact package CI built before releasing: download the `Spectrum-msix` artifact of the `dev`
+push's CI run, unzip the `.msix` (it is a zip) and `Add-AppxPackage -Register` its `AppxManifest.xml`
+(Developer Mode). An unsigned `.msix` won't install directly. Removing an installed Spectrum package
+deletes its `LocalCache` config, so back that up first and copy it back after.
 
 Moving or re-pushing an existing tag rewrites a public release. Ask the owner before doing that.
 
@@ -65,7 +74,8 @@ Download the `Spectrum-msix` artifact from the Release run page and give the own
 
 1. Partner Center › Apps and games › Spectrum › Start update (or the flight, for a `dev` build).
 2. Packages: upload `Spectrum-X.Y.Z.msix`, remove the old package.
-3. Store listings › English: fill "What's new in this version" from the release notes.
+3. Store listings › English: paste the version's section of `docs/store-updates.md` into "What's new in
+   this version".
 4. Submission options: leave the `runFullTrust` justification and certification notes from
    `packaging/store-listing.md`.
 5. Submit for certification.
