@@ -58,8 +58,8 @@ git switch dev
 
 The `v*` tag starts `.github/workflows/release.yml`: it builds `Spectrum-X.Y.Z.msix` (unsigned; the Store
 signs it) and `store-tile.png` into the `Spectrum-msix` artifact, and creates a GitHub release with the
-version's section of `docs/store-updates.md`, a link to the site and the `.msix` attached, not marked latest
-(the 0.1 line keeps `releases/latest`).
+version's section of `docs/store-updates.md`, a link to the site and the `.msix` attached, marked latest
+(since 1.0.1; the 0.1 installers stay on their own releases).
 
 To try the exact package CI built before releasing: download the `Spectrum-msix` artifact of the `dev`
 push's CI run, unzip the `.msix` (it is a zip) and `Add-AppxPackage -Register` its `AppxManifest.xml`

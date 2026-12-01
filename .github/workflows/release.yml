@@ -13,9 +13,9 @@ env:
   CARGO_TERM_COLOR: always
 
 # Builds the MSIX package for the Partner Center upload (the Store signs it) and, on a tag, writes a GitHub
-# release with the version's notes from docs/store-updates.md, a link to the Store and the .msix attached. It is
-# not marked latest, so the frozen 0.1 line's releases/latest/download/SpectrumSetup.exe keeps working. A
-# manual run only builds.
+# release with the version's notes from docs/store-updates.md, a link to the Store and the .msix attached,
+# marked latest (since 1.0.1; the frozen 0.1 line's SpectrumSetup.exe stays on its own releases). A manual run
+# only builds.
 
 jobs:
   package:
@@ -78,4 +78,4 @@ jobs:
         with:
           body_path: notes.md
           files: artifact/Spectrum-*.msix
-          make_latest: false
+          make_latest: true
