@@ -2,6 +2,7 @@
 
 use crate::monitors::Monitor;
 use crate::util::{app_data_dir, from_wide, wide};
+use crate::wcs_helper as helper;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use windows_sys::core::PWSTR;
@@ -213,6 +214,35 @@ pub fn list_installed() -> Vec<String> {
     v
 }
 
+/// In the package, the helper's answer for `m` (see [`crate::wcs_helper`]); `None` outside the package or
+/// when the helper can't run, and the caller asks Windows in-process.
+fn remote_query(m: &Monitor, hdr: bool) -> Option<helper::Query> {
+    if !helper::active() {
+        return None;
+    }
+    let q = helper::query(m, hdr);
+    match &q.associated {
+        Err(e) if e.starts_with(helper::UNAVAILABLE) => None,
+        _ => Some(q),
+    }
+}
+
+/// In the package, runs the change `op` in the helper; `None` as for [`remote_query`].
+fn remote_change(op: &str, m: &Monitor, args: &[&str]) -> Option<Result<(), String>> {
+    if !helper::active() {
+        return None;
+    }
+    match helper::change(op, m, args) {
+        Err(e) if e.starts_with(helper::UNAVAILABLE) => {
+            crate::util::log(&format!(
+                "wcs: {e}; changing it in-process (Windows may not keep it)"
+            ));
+            None
+        }
+        r => Some(r),
+    }
+}
+
 fn hr(what: &str, code: i32) -> String {
     format!("{what} failed: HRESULT {:#010x}", code as u32)
 }
@@ -226,12 +256,18 @@ fn user_scope(m: &Monitor) -> Option<WCS_PROFILE_MANAGEMENT_SCOPE> {
 
 /// True when per-user profile associations are active for this monitor.
 pub fn is_user_scope(m: &Monitor) -> Option<bool> {
+    if let Some(q) = remote_query(m, false) {
+        return q.user_scope;
+    }
     user_scope(m).map(|s| s == SCOPE)
 }
 
 /// Makes sure associations made in the CURRENT_USER scope take effect: if the user scope is not
 /// the active one, turns on "use my settings for this device" via `WcsSetUsePerUserProfiles`.
 pub fn ensure_user_scope(m: &Monitor) -> Result<(), String> {
+    if let Some(r) = remote_change("user-scope", m, &[]) {
+        return r;
+    }
     if user_scope(m) == Some(SCOPE) {
         return Ok(());
     }
@@ -272,6 +308,13 @@ fn subtype(hdr: bool) -> COLORPROFILESUBTYPE {
 /// ignores that flag when the profile is already associated, so use [`set_default`] to change defaults.
 pub fn associate(m: &Monitor, file_name: &str, set_default: bool, hdr: bool) -> Result<(), String> {
     checked(file_name)?;
+    if let Some(r) = remote_change(
+        "associate",
+        m,
+        &[file_name, helper::flag(set_default), helper::flag(hdr)],
+    ) {
+        return r;
+    }
     // SAFETY: NUL-terminated wide file name that lives through the call.
     let rc = unsafe {
         ColorProfileAddDisplayAssociation(
@@ -291,7 +334,10 @@ pub fn associate(m: &Monitor, file_name: &str, set_default: bool, hdr: bool) -> 
 }
 
 /// Makes an already associated profile the default.
-fn set_default_association(m: &Monitor, file_name: &str, hdr: bool) -> Result<(), String> {
+pub(crate) fn set_default_association(m: &Monitor, file_name: &str, hdr: bool) -> Result<(), String> {
+    if let Some(r) = remote_change("set-default", m, &[file_name, helper::flag(hdr)]) {
+        return r;
+    }
     // SAFETY: NUL-terminated wide file name that lives through the call.
     let rc = unsafe {
         ColorProfileSetDisplayDefaultAssociation(
@@ -352,6 +398,9 @@ pub fn set_default(m: &Monitor, file_name: &str, hdr: bool) -> Result<(), String
 
 pub fn disassociate(m: &Monitor, file_name: &str, hdr: bool) -> Result<(), String> {
     checked(file_name)?;
+    if let Some(r) = remote_change("disassociate", m, &[file_name, helper::flag(hdr)]) {
+        return r;
+    }
     // SAFETY: NUL-terminated wide file name that lives through the call.
     let rc = unsafe {
         ColorProfileRemoveDisplayAssociation(
@@ -383,6 +432,9 @@ unsafe fn read_pwstr(p: *const u16) -> String {
 
 /// File name (no directory) of the default profile; `None` when none is set.
 pub fn default_profile(m: &Monitor, hdr: bool) -> Option<String> {
+    if let Some(q) = remote_query(m, hdr) {
+        return q.default;
+    }
     let subtype = subtype(hdr);
     // SAFETY: the returned string is read, then released with LocalFree as the API requires.
     unsafe {
@@ -411,6 +463,9 @@ pub fn default_profile(m: &Monitor, hdr: bool) -> Option<String> {
 /// `ET_STANDARDDISPLAYCOLOR` / `ET_EXTENDEDDISPLAYCOLOR`: `ColorProfileGetDisplayList` returned an
 /// empty list for every query on Windows 11 26300, even though the associations exist.
 pub fn associated(m: &Monitor, hdr: bool) -> Result<Vec<String>, String> {
+    if let Some(q) = remote_query(m, hdr) {
+        return q.associated;
+    }
     let Some(device_id) = monitor_device_id(m) else {
         return Err(format!("cannot resolve monitor device id for {}", m.gdi_name));
     };

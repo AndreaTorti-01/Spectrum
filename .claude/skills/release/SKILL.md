@@ -61,10 +61,7 @@ signs it) and `store-tile.png` into the `Spectrum-msix` artifact, and creates a 
 version's section of `docs/store-updates.md`, a link to the site and the `.msix` attached, marked latest
 (since 1.0.1; the 0.1 installers stay on their own releases).
 
-To try the exact package CI built before releasing: download the `Spectrum-msix` artifact of the `dev`
-push's CI run, unzip the `.msix` (it is a zip) and `Add-AppxPackage -Register` its `AppxManifest.xml`
-(Developer Mode). An unsigned `.msix` won't install directly. Removing an installed Spectrum package
-deletes its `LocalCache` config, so back that up first and copy it back after.
+To try the exact package CI built before releasing, see "The packaged build" in `.claude/docs/testing.md`.
 
 Moving or re-pushing an existing tag rewrites a public release. Ask the owner before doing that.
 

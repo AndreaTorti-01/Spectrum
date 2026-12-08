@@ -10,7 +10,7 @@
 //   --themes light,dark
 //   --reduced          emulate prefers-reduced-motion: reduce (files get "-rm")
 //   --nojs             script execution off (files get "-nojs")
-//   --hover <id>       animated page (no ?shot), pointer moved over the slab of that section, desktop only
+//   --hover <id>       animated page (no ?shot), pointer moved over the figure of that section, desktop only
 //   --widths 320,360   extra pass: one hero capture per CSS width at DPR 1 (files "w<width>-<id>-<theme>")
 //   --longtasks        no pictures: loads the page with 4x CPU throttle at 390 (DPR 3) and 1440 and prints the
 //                      longest main-thread tasks from a DevTools trace plus the long-task observer entries

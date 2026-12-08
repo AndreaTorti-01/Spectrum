@@ -44,7 +44,7 @@ Pictures pull the visitor in and text captions them. Copy follows `.claude/rules
 - Default follows the system (`prefers-color-scheme`). The nav has a 3-state icon toggle (monitor for System, sun for Light, moon for Dark; inline SVG, the aria-label names the state) stored in localStorage under `spectrum-theme`. The resolved theme is `data-theme` on `<html>`. `?theme=light|dark` overrides it for screenshots.
 - Every screenshot exists in both themes and each slab holds both pictures. CSS shows the one matching the resolved theme.
 - `traymenu-<theme>.png` is a 1x render of the tray menu replica, like the real menu at 100%. The site shows it at its natural 224 px width (`--menu-w`), never scaled.
-- Screenshots are the 2× client-area renders (`<surface>-<theme>.png`). A CSS title strip draws the title bar. The `*-1x.png` files have a drawn Windows title bar and are for the README only. Mixing them in puts a second title bar on the slab.
+- Screenshots are the 2× client-area renders (`<surface>-<theme>.png`). A CSS title strip draws the title bar.
 
 ## Anti-AI look
 
@@ -63,5 +63,5 @@ npm run shots -- --out <dir>       # all sections, 1440x900 and 390x844 (DPR 2),
 ```
 
 - `npm run shots` (`scripts/shots.mjs`, no dependencies) starts `vite preview` if nothing listens on 4173, launches headless Edge with `--remote-debugging-port` and drives it over CDP with Node's global WebSocket. It emulates the device metrics (a plain `msedge --headless --screenshot --window-size=390,...` is laid out at about 500 px and captures before the page is ready, so it's a poor fit), loads `?shot=<id>&theme=<t>`, waits for fonts and `window.__shotReady`, and writes `<id>-<width>-<theme>.png` (default `../screenshots-raw/site`, gitignored). The scratchpad is a good place for checks.
-- Options: `--ids hero,hdr` (ids are the `<section id>` values in `index.html`, or `all`), `--sizes d,m,d2` (d2 is 1440x900 at DPR 2, for checking that screenshots land pixel for pixel), `--themes dark`, `--reduced` (prefers-reduced-motion, files get `-rm`), `--nojs` (`-nojs`), `--hover window` (animated page, pointer over that slab, `-hover`), `--widths 320,360` (reports the nav edge), `--longtasks` (4x CPU throttle, prints the longest main-thread tasks from a DevTools trace and the long-task observer).
+- Options: `--ids hero,hdr` (ids are the `<section id>` values in `index.html`, or `all`), `--sizes d,m,d2` (d2 is 1440x900 at DPR 2, for checking that screenshots land pixel for pixel), `--themes dark`, `--reduced` (prefers-reduced-motion, files get `-rm`), `--nojs` (`-nojs`), `--hover gamut` (animated page with the pointer over that section's figure, `-hover`), `--widths 320,360` (reports the nav edge), `--longtasks` (4x CPU throttle, prints the longest main-thread tasks from a DevTools trace and the long-task observer).
 - `?shot=<id>` freezes the page in its final static state at one section. Open each PNG and look at it: both themes, both sizes, reduced motion, no JS, one hover capture. A clean build is not enough. Also check console errors and the budgets.

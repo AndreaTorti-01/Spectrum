@@ -1,4 +1,4 @@
-// Shared helpers for the banner and og scripts: horseshoe raster, font URLs, headless Edge capture.
+// Shared helpers for the og and store-shots scripts: horseshoe raster, font URLs, headless Edge capture.
 import sharp from "sharp";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";

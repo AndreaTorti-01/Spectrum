@@ -21,3 +21,4 @@ pub mod tray;
 pub mod ui;
 pub mod util;
 pub mod wcs;
+pub mod wcs_helper;

@@ -8,8 +8,6 @@
     "images": "node scripts/images.mjs",
     "build": "node scripts/images.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "demo": "node scripts/demo.mjs",
-    "banner": "node scripts/banner.mjs",
     "og": "node scripts/og.mjs",
     "shots": "node scripts/shots.mjs",
     "store-shots": "node scripts/store-shots.mjs"

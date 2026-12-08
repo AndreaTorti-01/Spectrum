@@ -1,4 +1,4 @@
-// Colour math shared by the site modules and the Node scripts (banner, og). No DOM access here.
+// Colour math shared by the site modules and the Node scripts (og, store-shots). No DOM access here.
 import { SPECTRAL_LOCUS, CMF } from "./cie1931.ts";
 import type { Pt, Prims } from "./spaces.ts";
 

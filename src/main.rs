@@ -221,6 +221,11 @@ fn debug_open(cmd: String) -> i32 {
 }
 
 fn main() {
+    // The package's association helper (`wcs_helper`): answer one call and exit, before any UI setup.
+    let raw: Vec<String> = std::env::args().collect();
+    if raw.get(1).map(String::as_str) == Some(spectrum::wcs_helper::SWITCH) {
+        std::process::exit(spectrum::wcs_helper::serve(&raw[2..]));
+    }
     // SAFETY: process-wide DPI mode, set before any window exists.
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

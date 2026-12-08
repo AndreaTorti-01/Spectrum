@@ -11,7 +11,7 @@ mod rect;
 mod text;
 mod theme;
 
-pub use canvas::{blend_px, sd_rrect, Canvas, Dib, Shadow};
+pub use canvas::{blend_px, sd_rrect, Canvas, Dib};
 pub use dpi::{
     apply_window_theme, frame_dpi, sc, scf, set_ui_scale, system_dpi, trim_working_set, window_dpi,
 };

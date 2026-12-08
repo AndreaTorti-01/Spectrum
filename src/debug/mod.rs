@@ -1,4 +1,4 @@
-//! Developer switches: state dumps, headless flows, the scripted README demo. Output goes to `--out <file>`
+//! Developer switches: state dumps and headless flows. Output goes to `--out <file>`
 //! when given, otherwise to the parent console (the exe is a GUI-subsystem program).
 //!
 //! - `dump`: `--debug-dump [--json]` and `--debug-dxgi`.

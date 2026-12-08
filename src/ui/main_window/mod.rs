@@ -11,7 +11,7 @@ mod paint;
 mod proc;
 
 use super::draw::{sc, system_dpi, theme, Canvas, Fonts, Theme, R};
-use super::widgets::{self, peak_scale, WidgetList};
+use super::widgets::WidgetList;
 use super::window;
 use crate::app::{UiAction, UiMonitor, UiState};
 use layout::{geo, Geo, Shape};
@@ -284,20 +284,6 @@ impl Offscreen {
         (sc(CLIENT_W, self.0.dpi), self.0.geo.h)
     }
 
-    /// Shows `nits` on the Peak slider without applying anything, as the demo does.
-    pub fn set_peak(&mut self, nits: f64) {
-        let main = &mut self.0;
-        main.peak = nits.clamp(widgets::PEAK_MIN_NITS, widgets::PEAK_MAX_NITS);
-        main.full = main.full.min(main.peak);
-    }
-
-    /// Client position of the Peak slider's thumb when it shows `nits`.
-    pub fn peak_thumb(&self, nits: f64) -> (f32, f32) {
-        let r = self.0.geo.rows[1].1;
-        let (a, b) = widgets::slider_span(r, self.0.dpi);
-        (a + (b - a) * peak_scale().to_t(nits) as f32, r.cy())
-    }
-
     pub fn marks(&self) -> Marks {
         let geo = &self.0.geo;
         Marks {
@@ -368,18 +354,6 @@ mod tests {
             (0.0, 450.0, 250.0, 0.0, 240.0)
         );
         assert!(main.hwnd.is_null() && main.pending.is_empty());
-    }
-
-    #[test]
-    fn offscreen_peak_moves_the_thumb_and_pulls_full_frame_down() {
-        let mut off = Offscreen::new(crate::showcase::state(), 96);
-        let (low, y) = off.peak_thumb(400.0);
-        let (high, y2) = off.peak_thumb(1000.0);
-        assert!(high > low && y == y2);
-        off.set_peak(200.0);
-        assert_eq!((off.0.peak, off.0.full), (200.0, 200.0));
-        off.set_peak(99999.0);
-        assert_eq!(off.0.peak, widgets::PEAK_MAX_NITS);
     }
 
     #[test]

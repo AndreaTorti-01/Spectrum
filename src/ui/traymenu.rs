@@ -1,4 +1,4 @@
-//! Replica of the tray menu for off-screen screenshots (`--render traymenu`, the demo). The real menu is a
+//! Replica of the tray menu for off-screen screenshots (`--render traymenu`). The real menu is a
 //! Windows popup menu (`tray::show_menu`), which only Windows can draw. The items come from the same
 //! `MenuMonitor` list; metrics and colors were measured on captures of the real menu at 100% (Windows 11,
 //! build 26300).
@@ -81,17 +81,6 @@ pub fn items(monitors: &[MenuMonitor]) -> Vec<Item> {
     out
 }
 
-/// Moves the radio mark to item `idx` (the demo picking a profile).
-pub fn set_radio(items: &mut [Item], idx: usize) {
-    for (i, it) in items.iter_mut().enumerate() {
-        if let Item::Text { mark, .. } = it {
-            if *mark == Mark::Radio || i == idx {
-                *mark = if i == idx { Mark::Radio } else { Mark::None };
-            }
-        }
-    }
-}
-
 struct Fonts {
     normal: HFONT,
     bold: HFONT,
@@ -157,7 +146,6 @@ struct Colors {
     separator: u32,
     text: u32,
     disabled: u32,
-    highlight: u32,
 }
 
 fn colors(dark: bool) -> Colors {
@@ -169,7 +157,6 @@ fn colors(dark: bool) -> Colors {
             separator: 0x3E3E3E,
             text: 0xFFFFFF,
             disabled: 0x787878,
-            highlight: 0x353535,
         }
     } else {
         Colors {
@@ -179,25 +166,18 @@ fn colors(dark: bool) -> Colors {
             separator: 0xD7D7D7,
             text: 0x000000,
             disabled: 0xA0A0A0,
-            highlight: 0xF0F0F0,
         }
     }
 }
 
-/// The menu with item `highlight` under the pointer. Pixels outside the rounded corners get `backdrop`.
-pub fn render(
-    items: &[Item],
-    dark: bool,
-    dpi: u32,
-    highlight: Option<usize>,
-    backdrop: u32,
-) -> Option<Canvas> {
+/// The menu, no item under the pointer. Pixels outside the rounded corners get `backdrop`.
+pub fn render(items: &[Item], dark: bool, dpi: u32, backdrop: u32) -> Option<Canvas> {
     let col = colors(dark);
     let fonts = Fonts::new(dpi);
     let (w, h, rects) = layout(items, dpi);
     let mut c = Canvas::new(w, h)?;
     c.clear(col.bg);
-    for (i, (it, r)) in items.iter().zip(&rects).enumerate() {
+    for (it, r) in items.iter().zip(&rects) {
         match it {
             Item::Separator => {
                 let y = r.t + sc(SEP_LINE, dpi);
@@ -215,9 +195,6 @@ pub fn render(
             } => {
                 let hr = R::new(sc(HIGHLIGHT_INSET, dpi), r.t, w - sc(HIGHLIGHT_INSET, dpi), r.b);
                 c.fill_rect(hr, col.item);
-                if highlight == Some(i) && !disabled {
-                    c.fill_rrect(hr, scf(RADIUS, dpi), col.highlight, 1.0);
-                }
                 let fg = if *disabled { col.disabled } else { col.text };
                 let (gx, gy) = (scf(GLYPH_X, dpi), r.cy());
                 match mark {
@@ -341,27 +318,9 @@ mod tests {
             assert_eq!((r.l, r.r), (BORDER, w - BORDER));
         }
         assert_eq!(h, rects.last().unwrap().b + PAD + BORDER);
-        let c = render(&items, true, 96, Some(0), 0x202020).unwrap();
+        let c = render(&items, true, 96, 0x202020).unwrap();
         assert_eq!((c.width(), c.height()), (w, h));
         let (w2, h2, _) = layout(&items, 192);
         assert!(w2 > w && h2 == 2 * h);
-    }
-
-    #[test]
-    fn set_radio_moves_the_dot() {
-        let mut items = items(&showcase_menu());
-        set_radio(&mut items, 2);
-        let radios: Vec<usize> = (0..items.len())
-            .filter(|&i| {
-                matches!(
-                    &items[i],
-                    Item::Text {
-                        mark: Mark::Radio,
-                        ..
-                    }
-                )
-            })
-            .collect();
-        assert_eq!(radios, vec![2]);
     }
 }

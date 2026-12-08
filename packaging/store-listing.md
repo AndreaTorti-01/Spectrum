@@ -7,7 +7,7 @@ Text and answers for Partner Center, section by section. Paste the quoted blocks
 Copy these from Partner Center › Product management › Product identity:
 
 - Name `AndreaTorti.SpectrumMonitorColorProfilesManager`, Publisher `CN=B880C85A-4B59-4AFD-808C-E957442C4354`, PublisherDisplayName `Andrea Torti`: in `$identity` at the top of `packaging/build-msix.ps1`.
-- Store ID `9PL7WV4HWZ0D`: `STORE_ID` in `site/src/data/site.ts` and the README badge link.
+- Store ID `9PL7WV4HWZ0D`: `STORE_ID` in `site/src/data/site.ts`.
 
 ## Pricing and availability
 
@@ -93,10 +93,6 @@ Restricted capability `runFullTrust`, justification:
 
 > Spectrum is a Win32 desktop tray app. It needs full trust to write ICC and MHC2 color profiles to the Windows color folder, to set per-user display profile associations through the Windows Color System API (ColorProfileAddDisplayAssociation, ColorProfileSetDisplayDefaultAssociation), and to read and set HDR state and SDR white level through DisplayConfig. These APIs are not available to a partial-trust app.
 
-Restricted capability `unvirtualizedResources`, justification:
-
-> Windows stores per-user display profile associations under HKEY_CURRENT_USER\Software\Microsoft\Windows NT\CurrentVersion\ICM. Spectrum excludes only that key from registry write virtualization, so the associations it sets reach the Windows Color System and the profiles are applied to the monitor. Without the exclusion the writes land in the package's private registry and Windows never sees them.
-
 Notes for certification:
 
 > No account, sign-in or network connection is needed.
@@ -105,3 +101,4 @@ Notes for certification:
 > To undo every change: main window > Manage profiles > Remove all Spectrum profiles (two clicks). This removes Spectrum's profiles and associations so Windows uses its own defaults.
 > Works on any monitor. The HDR section appears only on a display that supports HDR, and it is disabled until HDR is turned on.
 > Start with Windows is off by default and uses the package's startup task.
+> Display profile associations live in HKEY_CURRENT_USER, which Windows virtualizes for packaged apps, so associations set from the package would never be applied. Spectrum therefore makes those Windows Color System calls in a copy of its own Spectrum.exe, kept in the package's LocalCache folder (removed on uninstall) and run without package identity for the length of each call. It contains no other code and downloads nothing.

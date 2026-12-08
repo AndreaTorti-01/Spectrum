@@ -79,15 +79,6 @@ impl Drop for Dib {
 // Canvas
 // ---------------------------------------------------------------------------------------------
 
-/// Shadow falloff for [`Canvas::shadow`]: (alpha at the edge, length in px at 96 dpi) beside, below and
-/// above the rect.
-#[derive(Clone, Copy, Debug)]
-pub struct Shadow {
-    pub side: (f32, f32),
-    pub bottom: (f32, f32),
-    pub top: (f32, f32),
-}
-
 /// Back buffer: a memory DC with a DIB selected. All painting happens here, then `present` blits it.
 pub struct Canvas {
     pub dc: HDC,
@@ -178,59 +169,6 @@ impl Canvas {
                 }
             }
         }
-    }
-
-    /// Soft shadow around `r`, like the one DWM draws under windows and menus: black whose alpha falls off
-    /// as `a * exp(-d / len)` with the distance `d` from the rect, `(a, len)` blended by direction between
-    /// the sides, the bottom (longer) and the top (shorter). Lengths are at 96 dpi. The rect is left alone.
-    pub fn shadow(&mut self, r: R, dpi: u32, s: &Shadow) {
-        let (l, t, rr, b) = (r.l as f32, r.t as f32, r.r as f32, r.b as f32);
-        let k = dpi as f32 / 96.0;
-        let reach = 6.0 * s.bottom.1.max(s.side.1).max(s.top.1) * k;
-        let s = *s;
-        self.paint_sdf(
-            (l - reach, t - reach, rr + reach, b + reach),
-            0,
-            1.0,
-            move |x, y| {
-                let dx = (l - x).max(x - rr).max(0.0);
-                let dy = (t - y).max(y - b).max(0.0);
-                let d = (dx * dx + dy * dy).sqrt();
-                if d <= 0.0 {
-                    return 0.0;
-                }
-                let v = dy / d;
-                let end = if y > b { s.bottom } else { s.top };
-                let a = s.side.0 + (end.0 - s.side.0) * v;
-                let len = (s.side.1 + (end.1 - s.side.1) * v) * k;
-                a * (-(d / len)).exp()
-            },
-        );
-    }
-
-    /// Anti-aliased filled polygon (even-odd).
-    pub fn fill_polygon(&mut self, pts: &[(f32, f32)], color: u32, alpha: f32) {
-        if pts.len() < 3 {
-            return;
-        }
-        let bbox = pts.iter().fold((f32::MAX, f32::MAX, f32::MIN, f32::MIN), |b, p| {
-            (b.0.min(p.0), b.1.min(p.1), b.2.max(p.0), b.3.max(p.1))
-        });
-        let pts = pts.to_vec();
-        self.paint_sdf(bbox, color, alpha, move |x, y| {
-            let mut d = f32::MAX;
-            let mut inside = false;
-            for i in 0..pts.len() {
-                let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
-                let (ex, ey) = (b.0 - a.0, b.1 - a.1);
-                let t = (((x - a.0) * ex + (y - a.1) * ey) / (ex * ex + ey * ey).max(1e-6)).clamp(0.0, 1.0);
-                d = d.min(((x - a.0 - t * ex).powi(2) + (y - a.1 - t * ey).powi(2)).sqrt());
-                if (a.1 > y) != (b.1 > y) && x < a.0 + (y - a.1) / (b.1 - a.1) * ex {
-                    inside = !inside;
-                }
-            }
-            (0.5 + if inside { d } else { -d }).clamp(0.0, 1.0)
-        });
     }
 
     pub fn clear(&mut self, color: u32) {
